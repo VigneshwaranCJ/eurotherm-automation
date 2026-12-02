@@ -1,7 +1,8 @@
 """Small local server for the Report Runner page.
 
 It serves index.html, style.css and app.js, and starts the existing command
-`python -m reviewer workflow:run` with the dates chosen on the page.
+`python -m reviewer workflow:run` for the date chosen on the page. A report day is fixed: from
+DAY_CUT on the previous day to DAY_CUT on that day.
 Imports into Reviewer stay blocked (REVIEWER_BLOCK_IMPORTS=true).
 Only this PC can reach it: it listens on 127.0.0.1.
 
@@ -15,26 +16,34 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROJECT = Path(r"D:\Ceiyone\EurothermReviewerAutomationPython")
 PYTHON = PROJECT / ".venv" / "Scripts" / "python.exe"
-CONFIG = PROJECT / ".tmp" / "e2e" / "r5" / "wf-split.json"
+CONFIG = PROJECT / ".tmp" / "e2e" / "r5" / "wf-day.json"
 LOCK = PROJECT / ".tmp" / "automation.lock"
 OFFSET = "+05:30"  # The instrument records in IST.
+IST = timezone(timedelta(hours=5, minutes=30))
+DAY_CUT = "23:58"  # A report day runs from this time on the previous day to this time on the chosen day.
 HOST, PORT = "127.0.0.1", 8780
 RUNS = HERE / "runs"
 CURRENT = RUNS / "current.json"
 FILES = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"),
          "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
-STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
+DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PROFILE_NAMES = {"graph": "Channel log", "pen-log": "Pen log", "message-log": "Message log"}
 
 sys.path.insert(0, str(PROJECT))
 from reviewer.pipeline.recovery import owner_active  # noqa: E402  (the project's own process check)
+from reviewer.config import WORKSPACE, inside_root  # noqa: E402
+from reviewer.pipeline.calendar import discover  # noqa: E402
+from reviewer.pipeline.inputs import select_unique_input  # noqa: E402
+from reviewer.instrument.duplicates import archive_index, in_archive  # noqa: E402
+
+MAX_LISTED = 200  # Input files shown on the page.
 
 state_lock = threading.Lock()
 
@@ -57,7 +66,9 @@ def expected_reports():
     try:
         config = json.loads(CONFIG.read_text(encoding="utf-8-sig"))
         channels = len(config.get("channels", []))
-        return channels * 3 if config.get("split_by_channel") else 3, channels
+        # Channels that share one PDF (such as a room's temperature and humidity) count as one report.
+        shared = sum(len(entry.get("channels", [])) - 1 for entry in config.get("combined_reports", []))
+        return (channels - shared) * 3 if config.get("split_by_channel") else 3, channels
     except (OSError, ValueError):
         return 0, 0
 
@@ -103,9 +114,7 @@ def record_id():
 
 def data_range():
     """The record's data range in Reviewer, as seen by the most recent run that reached the check (IST)."""
-    from datetime import timedelta, timezone
     name = record_id()
-    ist = timezone(timedelta(hours=5, minutes=30))
     logs = sorted(RUNS.glob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True) if RUNS.is_dir() else []
     for path in logs[:20]:
         events, _ = read_events(path)
@@ -115,7 +124,7 @@ def data_range():
             for group in (e.get("data") or {}).get("groups", []):
                 if group.get("name") == name:
                     try:  # Reviewer's group range fields are UTC without a zone marker.
-                        start, end = (datetime.fromisoformat(group[k][:19]).replace(tzinfo=timezone.utc).astimezone(ist)
+                        start, end = (datetime.fromisoformat(group[k][:19]).replace(tzinfo=timezone.utc).astimezone(IST)
                                       for k in ("start", "end"))
                     except (KeyError, TypeError, ValueError):
                         return None
@@ -159,6 +168,10 @@ def describe(event):
             return f"{at} Stopped as requested; finished reports are kept"
         details = "; ".join(i.get("message", "") for i in data.get("details") or [] if isinstance(i, dict))
         return f"{at} FAILED: {details or data.get('message', '')}"
+    if name == "statisticsSummary":
+        if data.get("mismatching"):
+            return f"{at} Warning: statistics saved, but {data['mismatching']} of {data.get('channels')} channels differ from Reviewer"
+        return f"{at} Statistics saved (Excel, CSV, PDF); all {data.get('channels')} channels match Reviewer"
     if name == "complete":
         return f"{at} Finished"
     return None
@@ -169,7 +182,14 @@ def status():
     lock, lock_owner = lock_state()
     with state_lock:
         run = load_run()
-    result = dict(running=False, lock=lock, totalReports=total, channels=channels, offset=OFFSET, dataRange=data_range())
+    try:
+        config = read_config()
+        input_folder, input_file = config.get("input_dir"), config.get("input_file", "")
+    except (OSError, ValueError):
+        input_folder = input_file = None
+    result = dict(running=False, lock=lock, inputFolder=input_folder, inputFile=input_file, inputProblem=input_problem(),
+                  totalReports=total, reportsPerDay=total, channels=channels, offset=OFFSET, dayCut=DAY_CUT,
+                  dataRange=data_range())
     if run is None:
         return result
     running = owner_active(run["pid"]) is not False
@@ -180,7 +200,7 @@ def status():
     for e in reversed(events):
         if e["event"] == "channelsSelected":
             selected = (e.get("data") or {}).get("selected") or []
-            channel = selected[0] if len(selected) == 1 else None
+            channel = " + ".join(selected) if 1 <= len(selected) <= 4 else None
             break
     profile = next((e["data"].get("profile") for e in reversed(events) if e["event"] == "profileStarted"), None)
     failure = None
@@ -205,7 +225,8 @@ def status():
         error = failure or (errors[-1] if errors else "The run ended unexpectedly (the process was closed).")
     last = local_time(events[-1]) if events else None
     end_time = time.time() if running or last is None else last.timestamp()
-    result.update(running=running, ownRunActive=running and lock_owner == run["pid"], outcome=outcome,
+    # The settings may have changed since this run, so use the total it started with.
+    result.update(totalReports=run.get("totalReports") or max(total, len(done)), running=running, ownRunActive=running and lock_owner == run["pid"], outcome=outcome,
                   start=run["start"], end=run["end"], startedAt=run["startedAt"], showBrowser=run.get("showBrowser"),
                   elapsedSeconds=max(0, int(end_time - run["began"])), reportsDone=len(done),
                   messagesSkipped=any(e["event"] == "messageLogSkipped" for e in events), folder=folder,
@@ -214,16 +235,116 @@ def status():
     return result
 
 
-def parse_local(value, label):
-    if not isinstance(value, str) or not STAMP.match(value):
-        raise ValueError(f"{label} must be a date and time")
-    return datetime.strptime(value, "%Y-%m-%dT%H:%M")
+def read_config():
+    return json.loads(CONFIG.read_text(encoding="utf-8-sig"))
+
+
+def input_info(folder=None, filename=None):
+    """The UHH input folder, the .uhh files in it (subfolders included) and the one a run would use."""
+    config = read_config()
+    folder = config.get("input_dir", str(WORKSPACE / "Input_uhh_files")) if folder is None else folder
+    filename = config.get("input_file", "") if filename is None else filename
+    result = dict(folder=str(folder), file=filename, files=[], total=0, selected=None, error=None,
+                  workspace=str(WORKSPACE))
+    try:
+        if not isinstance(folder, str) or not folder.strip():
+            raise ValueError("Enter the input folder")
+        path = inside_root(folder.strip())
+        result["folder"] = str(path)
+        if not path.is_dir():
+            raise ValueError(f"Folder not found: {path}")
+        files = sorted(discover(path), key=lambda p: p.stat().st_mtime, reverse=True)
+        index = archive_index()
+        result["total"] = len(files)
+        result["files"] = [dict(name=p.name, path=str(p.relative_to(path)), size=p.stat().st_size,
+                                modified=datetime.fromtimestamp(p.stat().st_mtime).strftime("%d/%m/%Y %H:%M"),
+                                inReviewer=in_archive(p, index))
+                           for p in files[:MAX_LISTED]]
+        result["inReviewer"] = sum(1 for p in files if in_archive(p, index))
+        if not files:
+            raise ValueError(f"No .uhh files in {path} or its subfolders")
+        if filename and (Path(filename).name != filename or not any(p.name == filename for p in files)):
+            raise ValueError(f"{filename} is not in this folder")
+        selected = select_unique_input(path, filename)
+        result["selected"] = str(selected)
+        # Imports are blocked, so the file must already be in Reviewer's archive (same content).
+        if not in_archive(selected, index, exact=True):
+            raise ValueError(f"{selected.name} is not in Reviewer (it was never imported), and this page does not "
+                             "import files. Choose a file marked 'in Reviewer'.")
+    except ValueError as error:
+        message = str(error)
+        if "Set input_file" in message:
+            message = "This folder has more than one different .uhh file. Choose the file to use."
+        result["error"] = message
+    return result
+
+
+def input_problem():
+    """A quick check (no hashing) that the saved input can be used, or None. The run checks the content."""
+    try:
+        config = read_config()
+        folder = inside_root(config.get("input_dir", str(WORKSPACE / "Input_uhh_files")))
+        if not folder.is_dir():
+            return f"Input folder not found: {folder}"
+        files = discover(folder)
+        name = config.get("input_file", "")
+        if name:
+            files = [p for p in files if p.name == name]
+            if not files:
+                return f"{name} is not in the input folder"
+        if not files:
+            return f"No .uhh files in {folder}"
+        names = {p.name for p in files}
+        if len(names) > 1 and not name:
+            return "The input folder has several .uhh files; choose one under Input UHH file"
+        index = archive_index()
+        if not any(in_archive(p, index) for p in files):
+            return f"{files[0].name} is not in Reviewer and imports are blocked; choose a file marked 'in Reviewer'"
+    except (OSError, ValueError) as error:
+        return str(error)
+    return None
+
+
+def set_input(body):
+    """Save the input folder (and file, when the folder has several) into the workflow file."""
+    with state_lock:
+        run = load_run()
+        if (run and owner_active(run["pid"]) is not False) or lock_state()[0] == "active":
+            raise ValueError("The input cannot change while a run is in progress")
+        folder, filename = body.get("folder"), body.get("file") or ""
+        if not isinstance(filename, str):
+            raise ValueError("Choose a file from the list")
+        info = input_info(folder, filename)
+        if info["error"]:
+            raise ValueError(info["error"])
+        config = read_config()
+        config.update(input_dir=info["folder"], input_file=filename)
+        temporary = CONFIG.with_suffix(".tmp")
+        temporary.write_text(json.dumps(config, indent=2), encoding="utf-8")
+        temporary.replace(CONFIG)
+        return info
+
+
+def report_day(value, now=None):
+    """(start, end) of the fixed 24-hour report day, as IST wall-clock stamps."""
+    if not isinstance(value, str) or not DAY.match(value):
+        raise ValueError("Choose a report date")
+    try:
+        day = date.fromisoformat(value)
+        start = f"{(day - timedelta(days=1)).isoformat()}T{DAY_CUT}"
+    except (ValueError, OverflowError) as error:
+        raise ValueError("Choose a valid report date") from error
+    end = f"{day.isoformat()}T{DAY_CUT}"
+    if datetime.fromisoformat(f"{end}:00{OFFSET}") > (now or datetime.now(timezone.utc)):
+        raise ValueError(f"The report day {day.strftime('%d/%m/%Y')} has not finished yet. It ends at {DAY_CUT} IST on that date.")
+    return start, end
 
 
 def start_run(body):
-    start, end = body.get("start"), body.get("end")
-    if parse_local(start, "Start") >= parse_local(end, "End"):
-        raise ValueError("End must be after start")
+    start, end = report_day(body.get("date"))
+    problem = input_problem()
+    if problem:
+        raise ValueError(f"Cannot run: {problem}.")
     show = body.get("showBrowser", True)
     if type(show) is not bool:
         raise ValueError("showBrowser must be true or false")
@@ -253,7 +374,7 @@ def start_run(body):
             process = subprocess.Popen([str(PYTHON), "-m", "reviewer", "workflow:run"], cwd=PROJECT, env=env,
                                        stdout=stream, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                        creationflags=flags, close_fds=True)
-        save_run(dict(pid=process.pid, log=str(log), stop=str(stop), start=start, end=end, began=time.time(),
+        save_run(dict(pid=process.pid, log=str(log), stop=str(stop), start=start, end=end, began=time.time(), totalReports=expected_reports()[0],
                       startedAt=datetime.now().strftime("%d/%m/%Y %H:%M:%S"), showBrowser=show))
 
 
@@ -309,6 +430,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, dict(error="Forbidden"))
         if self.path == "/api/status":
             return self.send(200, status())
+        if self.path == "/api/input" or self.path.startswith("/api/input?"):
+            from urllib.parse import parse_qs, urlsplit
+            # keep_blank_values: an empty file= means "no file chosen", not "use the saved one".
+            query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+            folder, filename = query.get("folder", [None])[0], query.get("file", [None])[0]
+            try:
+                return self.send(200, input_info(folder, filename))
+            except OSError as error:
+                return self.send(400, dict(error=str(error)))
         if self.path in FILES:
             name, kind = FILES[self.path]
             return self.send(200, (HERE / name).read_bytes(), kind)
@@ -317,6 +447,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed() or self.headers.get("Content-Type") != "application/json":
             return self.send(403, dict(error="Forbidden"))
+        if self.path == "/api/input":
+            try:
+                length = min(int(self.headers.get("Content-Length") or 0), 10000)
+                return self.send(200, set_input(json.loads(self.rfile.read(length) or b"{}")))
+            except (ValueError, OSError) as error:
+                return self.send(400, dict(error=str(error)))
         actions = {"/api/run": start_run, "/api/stop": lambda body: stop_run(),
                    "/api/clear-lock": lambda body: clear_lock(), "/api/open-folder": lambda body: open_folder()}
         if self.path not in actions:

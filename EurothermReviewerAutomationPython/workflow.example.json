@@ -9,5 +9,8 @@
     { "name": "Exact native channel name 2 ... through 25" }
   ],
   "cursor_statistics": true,
-  "split_by_channel": false
+  "split_by_channel": false,
+  "single_message_report": false,
+  "range_statistics": false,
+  "combined_reports": []
 }

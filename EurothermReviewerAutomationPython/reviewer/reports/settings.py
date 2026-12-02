@@ -2,11 +2,27 @@
 
 
 
-def set_custom_check(locator, wanted):
-    if bool(locator.locator(".fa-check").count()) != wanted:
+CHECK_ATTEMPTS = 3
+
+
+def set_custom_check(locator, wanted, name="checkbox"):
+    """Click Reviewer's custom checkbox until it shows the wanted state.
+
+    With a visible browser window Reviewer can miss a click made while its Print view is still
+    settling, so each click is given time to take effect and a missed one is repeated.
+    """
+    def checked():
+        return bool(locator.locator(".fa-check").count())
+
+    for _ in range(CHECK_ATTEMPTS):
+        if checked() == wanted:
+            return
         locator.click()
-    if bool(locator.locator(".fa-check").count()) != wanted:
-        raise RuntimeError("Reviewer checkbox did not accept requested state")
+        for _ in range(20):  # Up to 2 s for Reviewer to redraw.
+            if checked() == wanted:
+                return
+            locator.page.wait_for_timeout(100)
+    raise RuntimeError(f"Reviewer did not accept '{name}' = {wanted} after {CHECK_ATTEMPTS} clicks")
 
 
 def configure_print(page, settings, log):
@@ -14,14 +30,15 @@ def configure_print(page, settings, log):
     page.locator("#testAuto_print_page_title").wait_for()
     page.locator("#testAuto_cps_paperSize:visible").select_option(label=settings.paper)
     page.locator("#testAuto_cps_chartTitle:visible").fill(settings.title)
-    for selector, wanted in (
-        ("#testAuto_cps_includeValues:visible", settings.include_values),
-        ("#testAuto_cps_includeChart:visible", settings.include_chart),
-        ("#testAuto_cps_includeMessages:visible", settings.include_messages),
-        ('check-selector[ng-model="settings.includeMessagesSeperately"]:visible', settings.separate_messages),
-        ('check-selector[ng-model="settings.includeCursorStats"]:visible', settings.cursor_statistics),
+    page.locator("#testAuto_cps_includeChart:visible").wait_for()
+    for selector, wanted, name in (
+        ("#testAuto_cps_includeValues:visible", settings.include_values, "Include values"),
+        ("#testAuto_cps_includeChart:visible", settings.include_chart, "Include chart"),
+        ("#testAuto_cps_includeMessages:visible", settings.include_messages, "Include messages"),
+        ('check-selector[ng-model="settings.includeMessagesSeperately"]:visible', settings.separate_messages, "Show messages separately"),
+        ('check-selector[ng-model="settings.includeCursorStats"]:visible', settings.cursor_statistics, "Show cursor statistics"),
     ):
-        set_custom_check(page.locator(selector), wanted)
+        set_custom_check(page.locator(selector), wanted, name)
     if settings.include_values:
         page.locator('select[ng-model="sampleIntervals.sampleInterval"]:visible').select_option(label="Raw Data")
     expected = dict(paperSize={"A4": "0", "A3": "1", "Letter": "2", "Ledger": "4"}[settings.paper],

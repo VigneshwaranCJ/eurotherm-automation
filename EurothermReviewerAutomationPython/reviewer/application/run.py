@@ -7,7 +7,7 @@ from ..common.errors import WorkflowError
 from ..common.logging import create_logger
 from ..common.time import now_iso
 from ..common.locking import run_lock
-from ..ui.browser import open_reviewer
+from ..ui.browser import open_reviewer, replace_page
 from ..instrument.validation import validate_file
 from ..ranges import configured_interval
 from .workflow import execute
@@ -24,8 +24,22 @@ def run_command(command, settings, authorization=None, pipeline_config=None, on_
     settings.prepare()
     run_id = now_iso().replace(":", "-").replace(".", "-")
     log = create_logger(settings.logs, run_id, mirror='execution.log' if settings.recording_date else None, observer=on_event)
+
+    def watch(target):
+        target.on("pageerror", lambda e: log("applicationError", dict(message=str(e))))
+        target.on("console", lambda m: log("browserError", dict(message=m.text)) if m.type == "error" else None)
+        target.on("response", lambda r: log("httpError", dict(status=r.status, path=urlparse(r.url).path)) if r.status >= 400 else None)
+
     with ExitStack() as stack:
         page = None
+
+        def reopen():
+            """Replace a crashed tab; failure evidence then comes from the new one."""
+            nonlocal page
+            page = replace_page(page, settings)
+            watch(page)
+            return page
+
         try:
             stack.enter_context(run_lock(settings.temp / "automation.lock"))
             # Also acquire the reference lock so the projects cannot drive Reviewer together.
@@ -44,12 +58,10 @@ def run_command(command, settings, authorization=None, pipeline_config=None, on_
                 page = stack.enter_context(open_reviewer(settings))
             except Exception as error:
                 raise WorkflowError("APPLICATION_UNAVAILABLE", str(error)) from error
-            page.on("pageerror", lambda e: log("applicationError", dict(message=str(e))))
-            page.on("console", lambda m: log("browserError", dict(message=m.text)) if m.type == "error" else None)
-            page.on("response", lambda r: log("httpError", dict(status=r.status, path=urlparse(r.url).path)) if r.status >= 400 else None)
+            watch(page)
             log("applicationAccessible", dict(url=page.url))
             if pipeline:
-                result = execute_pipeline(command, settings, config, dict(sha=file['sha256'], token=authorization), log, run_id, page)
+                result = execute_pipeline(command, settings, config, dict(sha=file['sha256'], token=authorization), log, run_id, page, reopen)
             else:
                 execute(command, settings, dict(sha=file["sha256"], token=authorization), log, run_id, page)
             log("complete", dict(command=command))

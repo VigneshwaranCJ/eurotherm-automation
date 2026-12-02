@@ -16,6 +16,28 @@ START, END = "2026-11-02T18:30:00.000Z", "2026-11-03T18:30:00.000Z"
 SELECTED, DESELECTED = CHANNELS[:25], CHANNELS[25:]
 
 
+def raw_points(name, start=START, end=END):
+    """Reviewer's raw samples ('ms,mode,value,aggregated,display') every 2 minutes, ends included.
+
+    Range Start 1.0, Range End 2.0, Min 0.5, Max 2.5 and Avg exactly 1.5, as the stub's reports print.
+    A No Data marker follows the third sample, as Reviewer inserts after a break.
+    """
+    from datetime import datetime, timezone
+    epoch = datetime(1, 1, 1, tzinfo=timezone.utc)
+    to_ms = lambda iso: round((datetime.fromisoformat(iso.replace("Z", "+00:00")) - epoch).total_seconds() * 1000)
+    times = list(range(to_ms(start), to_ms(end) + 1, 120000))
+    values = [1.0, 0.5, 2.5] + [1.5] * (len(times) - 4) + [2.0]
+    points = [f"{t},0,{v!r},False,{v:.1f}" for t, v in zip(times, values)]
+    points.insert(3, f"{times[2] + 1},0,,False,No Data")
+    return points
+
+
+def raw_statistics(points):
+    values = [float(p.split(",")[2]) for p in points if p.split(",")[2] != ""]
+    return dict(first=values[0], last=values[-1], min=min(values), max=max(values), mean=sum(values) / len(values),
+                hasValue=True, containsInvalidDataForStatistics=False)
+
+
 def record(name, group_id, channels=CHANNELS, custom=True):
     return dict(groupId=group_id, groupName=name, instrument=INSTRUMENT, isCustomGroup=custom, channels=channels,
                 dataStart="2025-12-25T05:50:00", dataEnd="2026-11-04T04:18:00", timezoneOffset=19800000, daylightSavings=None)
@@ -50,6 +72,13 @@ def report_html(profile, group="SLS733(EUT-01)", instrument=None, selected=SELEC
     columns = list(selected) + list(fault.get("extra_columns", ()))
     legend = " ".join(selected)
     cursor = "<h3>Cursor Statistics</h3><p>Cursor Position 00:00:00.000 04/11/2026</p>" + "".join(f"<p>■ {escape(n)} (°C) 1.5</p>" for n in columns)
+    if fault.get("range_statistics"):
+        # Live Reviewer labels both cursors on the chart, directly before the footer start time.
+        labels = "<p>Cursor 1</p><p>Cursor 2</p>"
+        values = fault.get("statistics_row", "1.0 2.0 0.5 2.5 1.5").split()
+        cursor = (f"<h3>Cursor Statistics</h3><p>Cursor 1 00:00:00.000 03/11/2026</p><p>Cursor 2 {fault.get('cursor_2', '00:00:00.000 04/11/2026')}</p><p>Duration 1 days</p>"
+                  "<table><tr><th>Channel name</th><th>Range Start</th><th>Range End</th><th>Min</th><th>Max</th><th>Avg</th></tr>"
+                  + "".join(f"<tr><td>■ {escape(n)} (°C)</td>" + "".join(f"<td>{v}</td>" for v in values) + "</tr>" for n in columns) + "</table>")
     rows = "".join(f"<tr><td>{h:02d}:00:00.000 03/11/2026</td>" + "<td>1.5</td>" * 3 + "</tr>" for h in range(4))
     table = f"<table><tr><th>Date/Time</th>{''.join(f'<th>■ {escape(n)} (°C)</th>' for n in columns)}</tr>{rows}</table>"
     message_day = fault.get("message_day", "03/11/2026")
@@ -57,8 +86,10 @@ def report_html(profile, group="SLS733(EUT-01)", instrument=None, selected=SELEC
              for index, line in enumerate(message_lines(selected, deselected))]
     messages =("" if fault.get("no_heading") else "<h3>Messages</h3>") + "".join(f"<p>{escape(l)}</p>" for l in lines)
     chart = f"<svg width='300' height='60'><rect width='300' height='60' fill='#eee'/></svg><p>{escape(legend)}</p>"
+    if fault.get("range_statistics"):
+        chart += labels
     if profile == "graph":
-        bodies = [chart, cursor]
+        bodies = [cursor, chart] if fault.get("statistics_first") else [chart, cursor]
     elif profile == "pen-log":
         bodies = [chart, cursor, table, messages]
     else:
@@ -85,10 +116,11 @@ APP = r"""<!doctype html><title>Reviewer stub</title>
   <div id="cards"></div></div>
 <div id="chart" class="hidden">
   <date-picker-start><span class="date"></span><input></date-picker-start><date-picker-end><span class="date"></span><input></date-picker-end>
-  <svg width="200" height="50"></svg><span>Show/Hide All</span>
+  <svg width="200" height="50"></svg><span>Show/Hide All</span><span id="testAuto_chartdisplay_dualCursor">Range mode</span>
+  <div class="plotter-container" style="width:500px;height:60px;background:#eee"></div>
   <div class="channel-list" id="rows"></div>
   <button id="testAuto_chartdisplay_print">Print</button>
-  <div id="print" class="hidden"><div id="testAuto_print_page_title">Print</div>
+  <div id="print" class="hidden"><div id="testAuto_print_page_title">Print</div> <i class="fa fa-close" ng-click="close()">x</i>
     <select id="testAuto_cps_paperSize"><option value="1">A3</option><option value="0">A4</option><option value="2">Letter</option><option value="4">Ledger</option></select>
     <input id="testAuto_cps_chartTitle">
     <check-selector id="testAuto_cps_includeValues" data-key="includeValues">values</check-selector>
@@ -108,7 +140,8 @@ const $ = s => document.querySelector(s), config = window.__config;
 const scope = { chartDataLoading:false, navigatorDataLoading:false, chartSettings:{group:null, channelStatuses:{allSelected:true}},
   settings:{paperSize:"1", chartTitle:"", includeValues:true, includeChart:true, includeMessages:true, includeMessagesSeperately:false, includeCursorStats:false,
             fitToPages:true, fitToPagesLength:1, fitToPagesUnits:"pages", useFixedScaling:false, numMajorGridLines:5, numMinorGridLines:5, valuesTableSampleInterval:0} };
-const http = {post: (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(async r => ({data:await r.json()}))};
+const http = {post: (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(async r => ({data:await r.json()})),
+  get: url => fetch(url).then(async r => ({data:await r.json()}))};
 const injector = {get: name => name === '$http' ? http : {api:'/api/'}};
 window.angular = {element: e => ({scope: () => e.closest && e.closest('.box-body') ? {card:e.closest('.box-body').__card} : scope, isolateScope: () => ({chartSettings:{}}), injector: () => injector})};
 const moment = s => ({value:new Date(s).toISOString(), toISOString(){return this.value}});
@@ -127,18 +160,38 @@ const select = name => { tab = name; $('#loadCustomGroups').classList.toggle('bt
 $('#loadNormalGroups').onclick = () => select('normal'); $('#loadCustomGroups').onclick = () => select('custom');
 $('#toggle').onclick = () => $('#filter').classList.remove('hidden'); $('#close').onclick = () => $('#filter').classList.add('hidden');
 $('date-picker-filter .date').__picker = {show(){}, hide(){}, date(v){ load(v.toISOString()); }};
+// Range mode as on live Reviewer: a click lands on the sample at or before it, the second cursor
+// stays inside its segment, and the arrow key moves the selected cursor to the next sample.
+const STEP = 120000;
+const plot = $('.plotter-container');
+function syncChart() { const c = scope.chartSettings, start = Date.parse(range.start), end = Date.parse(range.end), points = [];
+  for (let t = start; t <= end; t += STEP) points.push({recordedMilliseconds: t});
+  Object.assign(c, {viewerDataPointOffsetStart:start, viewerDataPointOffsetEnd:end, currentChartWidth:420, verticalAxes:[1,2],
+    cursor:{dateTimeOffset:end}, dualCursor:{dateTimeOffset:null, ready:false}});
+  const cut = start + (end - start) / 2;
+  scope.chartData = {highResDataSet:{channels:(current?.channels || []).map(n => ({channelName:n, dataPoints:points})),
+    segments: config.interrupted ? [{startPosMs:start - 1, endPosMs:cut}, {startPosMs:cut + STEP, endPosMs:end + 1}] : [{startPosMs:start - 1, endPosMs:end + 1}]}}; }
+plot.onclick = e => { const c = scope.chartSettings, start = c.viewerDataPointOffsetStart, span = c.viewerDataPointOffsetEnd - start;
+  const t = start + Math.floor(((e.offsetX - c.verticalAxes.length * 40) / c.currentChartWidth * span) / STEP) * STEP;
+  window.__plotClicks = (window.__plotClicks || 0) + 1;
+  if (c.dualCursor.ready) { c.dualCursor.ready = false; c.dualCursor.dateTimeOffset = t; } else if (c.dualCursor.dateTimeOffset === null) c.cursor.dateTimeOffset = t; };
+$('#testAuto_chartdisplay_dualCursor').onclick = () => { const d = scope.chartSettings.dualCursor;
+  if (d.dateTimeOffset !== null) d.dateTimeOffset = null; else d.ready = !d.ready; };
+document.addEventListener('keydown', e => { const c = scope.chartSettings, d = c.dualCursor;
+  if (e.key === 'ArrowLeft' && d && d.dateTimeOffset === null && c.cursor.dateTimeOffset - STEP >= c.viewerDataPointOffsetStart) c.cursor.dateTimeOffset -= STEP;
+  if (e.key === 'ArrowRight' && !config.stuckCursor && d && d.dateTimeOffset !== null && d.dateTimeOffset + STEP <= c.viewerDataPointOffsetEnd) d.dateTimeOffset += STEP; });
 const pad = (v, n=2) => String(v).padStart(n, '0');
 const display = iso => { const d = new Date(new Date(iso).getTime() + 19800000);
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}.${pad(d.getUTCMilliseconds(),3)} ${pad(d.getUTCDate())}/${pad(d.getUTCMonth()+1)}/${d.getUTCFullYear()} +05:30`; };
 let range = {start:'2026-11-01T00:00:00.000Z', end:'2026-11-04T04:18:00.000Z'}, current;
 const picker = (selector, key) => { const box = $(selector), input = box.querySelector('input'); input.value = display(range[key]);
-  box.querySelector('.date').__picker = {show(){}, hide(){}, date(v){ if (!v) return moment(range[key]); range[key] = v.toISOString(); input.value = display(range[key]);
+  box.querySelector('.date').__picker = {show(){}, hide(){}, date(v){ if (!v) return moment(range[key]); range[key] = v.toISOString(); input.value = display(range[key]); syncChart();
     post('groupsamples', {groupId:current.groupId, start:range.start, end:range.end}); }}; };
 picker('date-picker-start','start'); picker('date-picker-end','end');
 function openChart(group) { current = group; post('groupsamples', {groupId:group.groupId, start:range.start, end:range.end});
   location.hash = `#/visualizer?chartType=linear&groupId=${group.groupId}`; show('chart');
   scope.chartSettings.group = config.wrongChart ? 'id-other' : group.groupId;
-  scope.chartSettings.channelStatuses = {allSelected:true};
+  scope.chartSettings.channelStatuses = {allSelected:true}; syncChart();
   $('#rows').replaceChildren(...group.channels.map(name => { const id = 'uid-' + name; scope.chartSettings.channelStatuses[id] = {selected:true};
     const row = document.createElement('div'); row.setAttribute('ng-repeat', 'channel in channels');
     row.innerHTML = '<div class="channel-options"><div title="Show/Hide Channel"><i class="fa fa-line-chart">chart</i></div></div><div class="channel-name"><div></div> (units)</div>';
@@ -151,6 +204,9 @@ const refresh = () => { document.querySelectorAll('check-selector').forEach(c =>
 document.querySelectorAll('check-selector').forEach(c => c.onclick = () => { const s = scope.settings, k = c.dataset.key; s[k] = !s[k];
   if (s.includeMessages && !s.includeChart) s.includeMessagesSeperately = true; if (!s.includeMessages) s.includeMessagesSeperately = false; refresh(); });
 $('#testAuto_chartdisplay_print').onclick = () => { $('#print').classList.remove('hidden'); refresh(); };
+// Closing Print returns to the same chart, as on live Reviewer; config.closeResetsDates models a chart that drifted.
+$('#print .fa-close').onclick = () => { $('#print').classList.add('hidden'); $('#previewWindow').srcdoc = '';
+  if (config.closeResetsDates) { range.start = '2026-11-01T00:00:00.000Z'; $('date-picker-start input').value = display(range.start); } };
 $('#testAuto_cps_paperSize').onchange = e => scope.settings.paperSize = e.target.value;
 $('#testAuto_cps_chartTitle').oninput = e => scope.settings.chartTitle = e.target.value;
 $('#testAuto_fitToPages_value').oninput = e => scope.settings.fitToPagesLength = +e.target.value;
@@ -176,6 +232,7 @@ class ReviewerStub:
         self.page = page
         self.pdfs = pdfs
         self.channels = channels
+        self.config = config
         page.add_init_script(f"window.__config={json.dumps(dict(config, rememberedTab=remembered_tab))};"
                              f"window.__previews={json.dumps(previews or {})};")
         page.route(BASE + "**", self.handle)
@@ -194,11 +251,22 @@ class ReviewerStub:
             return route.fulfill(json=dict(totalCount=len(NORMAL), groups=NORMAL))
         if path == "/api/groupsamples":
             group = next(g for g in RECORDS + NORMAL if g["groupId"] == request.post_data_json["groupId"])
-            sampled = self.channels or (lambda name: [1, 2])
+            sampled = self.channels or raw_points
             return route.fulfill(json=dict(groupSample=dict(
                 messages=self.messages if request.post_data_json.get("includeMessages") else [],
                 channels=[dict(channelName=n, channelNumber=CHANNELS.index(n) + 1, channelUniqueId="uid-" + n, units="C", dataPoints=sampled(n))
                           for n in group["channels"]])))
+        if path == "/api/groupsamples/statistics":
+            group = next(g for g in RECORDS if g["groupId"] == parse_qs(urlparse(request.url).query)["groupId"][0])
+            sampled = self.channels or raw_points
+            statistics = []
+            for n in group["channels"]:
+                points = sampled(n)
+                if points and isinstance(points[0], str):
+                    item = raw_statistics(points)
+                    item["mean"] += self.config.get("statistics_offset", 0)
+                    statistics.append(dict(item, channelName=n, channelNumber=CHANNELS.index(n) + 1))
+            return route.fulfill(json=dict(statistics=statistics))
         if path == "/api/groupsamples/pageCheck":
             return route.fulfill(json=1)  # Observed on live Reviewer even for a 199-page report.
         if path == "/api/groupsamples/preview":

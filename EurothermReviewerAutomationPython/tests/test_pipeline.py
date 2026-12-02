@@ -184,6 +184,35 @@ class PipelineTests(TestCase):
                              dict(sha='sha', token=None), Mock(), 'run-1', Mock())
         mocks['import_single_file'].assert_not_called()
 
+    def test_with_imports_blocked_a_file_reviewer_lacks_stops_at_once(self):
+        for status in ('not-imported', 'uncertain'):
+            with self.subTest(status=status):
+                mocks = self.runner_dependencies()
+                mocks['import_evidence'].return_value = dict(status=status)
+                settings = replace(Settings.load({}), file=self.root / 'Group-1~20260906.uhh')
+                with patch.dict('os.environ', REVIEWER_BLOCK_IMPORTS='true'), \
+                        self.assertRaisesRegex(RuntimeError, 'Group-1~20260906.uhh is not in Reviewer and imports are blocked') as caught:
+                    execute_pipeline('workflow:run', settings, self.config, dict(sha='sha', token=None), Mock(), 'run-1', Mock())
+                self.assertEqual(caught.exception.code, 'INPUT_NOT_IN_REVIEWER')
+                mocks['import_single_file'].assert_not_called()
+                mocks['open_chart'].assert_not_called()
+
+    def test_archive_lookup_needs_the_same_name_size_and_content(self):
+        from reviewer.instrument.duplicates import archive_index, in_archive
+        archive = self.root / 'archive' / 'SLS-GL-EUT-01_MAC' / 'Group 1_id'
+        archive.mkdir(parents=True)
+        (archive / 'a.uhh').write_bytes(b'recorded data')
+        index = archive_index(self.root / 'archive')
+        inputs = self.root / 'in'
+        inputs.mkdir()
+        for name, content, quick, exact in (('a.uhh', b'recorded data', True, True), ('a.uhh', b'recorded DATA', True, False),
+                                            ('a.uhh', b'other', False, False), ('b.uhh', b'recorded data', False, False)):
+            with self.subTest(name=name, content=content):
+                (inputs / name).write_bytes(content)
+                self.assertEqual((in_archive(inputs / name, index), in_archive(inputs / name, index, exact=True)), (quick, exact))
+                (inputs / name).unlink()
+        self.assertEqual(archive_index(self.root / 'missing'), {})
+
     def test_each_scenario_exports_only_its_requested_profile(self):
         for command, profile in [('workflow:channels', 'channel'), ('workflow:pen', 'pen'), ('workflow:messages', 'message')]:
             with self.subTest(command=command):
@@ -200,10 +229,7 @@ class PipelineTests(TestCase):
         download = page.expect_download.return_value.__enter__.return_value.value
         download.failure.return_value = None
         download.save_as.side_effect = lambda path: Path(path).write_bytes(b'%PDF-test')
-        document = Mock()
-        document.pages = [Mock()]
-        document.pages[0].extract_text.return_value = 'wrong report'
-        with patch('pypdf.PdfReader', return_value=document), patch('reviewer.reports.pdf.verify_text', side_effect=RuntimeError('wrong identity')):
+        with patch('reviewer.reports.pdf.page_texts', return_value=['wrong report']), patch('reviewer.reports.pdf.verify_text', side_effect=RuntimeError('wrong identity')):
             with self.assertRaisesRegex(RuntimeError, 'wrong identity'):
                 download_pdf(page, dict(groupName='SLS709'), dict(channels=[]), settings, Mock())
         self.assertEqual(list(self.root.glob('*.pdf')), [])
@@ -216,10 +242,7 @@ class PipelineTests(TestCase):
         download.failure.return_value = None
         download.suggested_filename = 'native.pdf'
         download.save_as.side_effect = lambda path: Path(path).write_bytes(b'%PDF-test')
-        document = Mock()
-        document.pages = [Mock()]
-        document.pages[0].extract_text.return_value = 'verified report'
-        with patch('pypdf.PdfReader', return_value=document), patch('reviewer.reports.pdf.verify_text', return_value={}), patch('reviewer.reports.pdf.verify_page_count', return_value=1):
+        with patch('reviewer.reports.pdf.page_texts', return_value=['verified report']), patch('reviewer.reports.pdf.verify_text', return_value={}), patch('reviewer.reports.pdf.verify_page_count', return_value=1):
             result = download_pdf(page, dict(groupName='SLS709'), dict(channels=[]), settings, Mock())
         self.assertTrue(Path(result['output']).is_file())
         self.assertEqual(list(self.root.glob('*.part')), [])

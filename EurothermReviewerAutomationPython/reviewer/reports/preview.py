@@ -50,7 +50,8 @@ def validate_preview(page, group, chart, settings, log, run_id):
         (settings.logs / f"preview-{run_id}.html").write_text(body.inner_html(), encoding="utf-8")
         log("preview", dict(pages=chart["previewPages"], nativePageCheck=pages, graphics=graphics, tables=tables,
                             textExcerpt=text[:2000], **evidence))
-        page.screenshot(path=str(settings.screenshots / f"preview-{run_id}.png"), full_page=True)
+        if settings.report_screenshots:
+            page.screenshot(path=str(settings.screenshots / f"preview-{run_id}.png"), full_page=True)
     except Exception as error:
         raise WorkflowError("PREVIEW_FAILED", str(error)) from error
     finally:

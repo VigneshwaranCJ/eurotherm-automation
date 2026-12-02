@@ -1,6 +1,6 @@
 """Exact record matching and individually verified native channel selection."""
 
-STATUS = "(e, id) => window.angular.element(e).scope().chartSettings.channelStatuses[id]?.selected"
+STATUSES = "(e, ids) => { const s = window.angular.element(e).scope().chartSettings.channelStatuses; return ids.map(id => !!s[id]?.selected); }"
 
 
 def select_record(groups, record_id, field):
@@ -35,28 +35,40 @@ def validate_channels(channels, mappings):
 
 
 def select_channels(page, channels, mappings, wanted, log):
-    """Set every record channel one at a time with Reviewer's Show/Hide Channel control."""
+    """Set every record channel with Reviewer's Show/Hide Channel control, then verify all of them.
+
+    Channel states are read in one call before and one call after; only channels in the
+    wrong state are clicked. Moving from one channel to the next therefore takes two clicks.
+    """
+    from time import perf_counter
+    began = perf_counter()
     mapped = validate_channels(channels, mappings)
     if not set(wanted) <= set(mapped) or len(set(wanted)) != len(wanted):
         raise ValueError('Selected channels must be unique names from the approved mapping')
     wanted = tuple(wanted)
     state = page.locator('#testAuto_chartdisplay_print')
     rows = page.locator('.channel-list:visible [ng-repeat]')
-    clicks = 0
-    for channel in channels:
+    ids = [c['channelUniqueId'] for c in channels]
+    before = state.evaluate(STATUSES, ids)
+    changed = []
+    for channel, current in zip(channels, before):
         name, on = channel['channelName'], channel['channelName'] in wanted
+        if current == on:
+            continue
         row = rows.filter(has=page.locator('.channel-name').get_by_text(name, exact=True))
         if row.count() != 1:
             raise ValueError(f'Channel control is missing or ambiguous: {name}')
-        if bool(state.evaluate(STATUS, channel['channelUniqueId'])) != on:
-            row.locator('[title="Show/Hide Channel"]').click()
-            clicks += 1
-        if bool(state.evaluate(STATUS, channel['channelUniqueId'])) != on:
-            raise ValueError(f'Reviewer did not accept the requested channel state: {name}')
-    # Verify the finished set too, in case a later click changed an earlier channel.
-    final = [c['channelName'] for c in channels if bool(state.evaluate(STATUS, c['channelUniqueId']))]
+        row.locator('[title="Show/Hide Channel"]').click()
+        changed.append(channel)
+    # Verify every channel after the clicks, so a click that changed another channel is caught too.
+    after = dict(zip(ids, state.evaluate(STATUSES, ids)))
+    for channel in changed:
+        if after[channel['channelUniqueId']] != (channel['channelName'] in wanted):
+            raise ValueError(f"Reviewer did not accept the requested channel state: {channel['channelName']}")
+    final = [c['channelName'] for c in channels if after[c['channelUniqueId']]]
     if set(final) != set(wanted):
         raise ValueError(f'Channel state changed unexpectedly: selected={sorted(final)}')
     deselected = [c['channelName'] for c in channels if c['channelName'] not in wanted]
-    log('channelsSelected', dict(available=len(channels), selected=list(wanted), deselected=deselected, clicks=clicks))
+    log('channelsSelected', dict(available=len(channels), selected=list(wanted), deselected=deselected, clicks=len(changed),
+                                 durationMs=round((perf_counter() - began) * 1000)))
     return [mapped[name] for name in wanted]

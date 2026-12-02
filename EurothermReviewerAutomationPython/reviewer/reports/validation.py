@@ -7,6 +7,7 @@ HEADER = re.compile(r"^[ \t]*Instrument:[ \t]*(.*?),[ \t]*Group:[ \t]*(.*?)[ \t]
 PAGE_FOOTER = re.compile(r"(?<![\d/.:])(\d{1,4})/(\d{1,4})\s*$")
 PREVIEW_FOOTER = re.compile(r"(?<![\d/.:])(\d{1,4})/(\d{1,4})[ \t]*$", re.M)
 MESSAGES_HEADING = re.compile(r"^[ \t]*Messages[ \t]*$", re.M)
+STATISTICS_HEADING = re.compile(r"^[ \t]*Cursor Statistics[ \t]*$", re.M)
 TIME_FIRST = re.compile(r"(?<![\d:.])(\d{2}:\d{2}:\d{2}\.\d{3})\s+(\d{2}/\d{2}/\d{4})")
 DATE_FIRST = re.compile(r"(?<![\d/])(\d{2}/\d{2}/\d{4})[ \t]+(\d{2}:\d{2}:\d{2})(?![.\d])")
 
@@ -53,13 +54,7 @@ def verify_identity(text, group, settings):
 
 def verify_date_range(text, chart):
     """Every sample, cursor and message timestamp must fall inside the requested display range."""
-    def display(value):
-        found = re.search(r"(\d{2}:\d{2}:\d{2})(?:\.(\d{3}))?\s+(\d{2}/\d{2}/\d{4})", value)
-        if not found:
-            raise RuntimeError(f"Unreadable report boundary: {value}")
-        stamp = datetime.strptime(f"{found[3]} {found[1]}", "%d/%m/%Y %H:%M:%S")
-        return stamp.replace(microsecond=int(found[2] or 0) * 1000)
-    start, end = display(chart["displayStart"]), display(chart["displayEnd"])
+    start, end = display_time(chart["displayStart"]), display_time(chart["displayEnd"])
     first_second = start.replace(microsecond=0)  # Messages have one-second resolution.
     samples = [datetime.strptime(f"{day} {clock}", "%d/%m/%Y %H:%M:%S.%f") for clock, day in TIME_FIRST.findall(text)]
     messages = [datetime.strptime(f"{day} {clock}", "%d/%m/%Y %H:%M:%S") for day, clock in DATE_FIRST.findall(text)]
@@ -82,6 +77,56 @@ def verify_channel_scope(text, chart, settings):
     return mentioned
 
 
+def display_time(value):
+    found = re.search(r"(\d{2}:\d{2}:\d{2})(?:\.(\d{3}))?\s+(\d{2}/\d{2}/\d{4})", value)
+    if not found:
+        raise RuntimeError(f"Unreadable report boundary: {value}")
+    stamp = datetime.strptime(f"{found[3]} {found[1]}", "%d/%m/%Y %H:%M:%S")
+    return stamp.replace(microsecond=int(found[2] or 0) * 1000)
+
+
+def verify_range_statistics(text, chart):
+    """The statistics page must show both verified cursor times and, for each channel, start, end, min, max and average."""
+    from datetime import timedelta
+    cursors = chart.get("rangeCursors")
+    if not cursors:
+        raise RuntimeError("Range cursors were not placed for this report")
+    # The chart page also has "Cursor 1" and "Cursor 2" labels next to its footer times.
+    heading = STATISTICS_HEADING.search(text)
+    if not heading:
+        raise RuntimeError("Report lacks the Cursor Statistics section")
+    text = text[heading.end():]
+    start = display_time(chart["displayStart"])
+    for number, offset in ((1, cursors["startOffsetMs"]), (2, cursors["endOffsetMs"])):
+        shown = re.search(rf"Cursor\s+{number}\s+(\d{{2}}:\d{{2}}:\d{{2}}(?:\.\d{{3}})?\s+\d{{2}}/\d{{2}}/\d{{4}})", text)
+        if not shown or display_time(shown[1]) != start + timedelta(milliseconds=offset):
+            raise RuntimeError(f"Report statistics lack the verified time of cursor {number}")
+    if not re.search(r"Range\s+Start\s+Range\s+End\s+Min\s+Max\s+Avg", text):
+        raise RuntimeError("Report lacks the Range Start, Range End, Min, Max and Avg columns")
+    statistics, number = {}, r"(-?\d+(?:[.,]\d+)?)"
+    for channel in chart["channels"]:
+        name = channel["channelName"]
+        label = r"\s+".join(re.escape(part) for part in name.split())
+        row = re.search(rf"■\s*{label}\s*\([^)\n]*\)\s+" + r"\s+".join([number] * 5) + r"(?![\d.,:])", text)
+        if not row:
+            if re.search(rf"■\s*{label}\s*\([^)\n]*\)\s+Invalid", text, re.I):
+                statistics[name] = "Invalid data"
+                continue
+            raise RuntimeError(f"Report lacks start, end, min, max and average for {name}")
+        first, last, low, high, mean = (float(value.replace(",", ".")) for value in row.groups())
+        if not all(low <= value <= high for value in (first, last, mean)):
+            raise RuntimeError(f"Report statistics for {name} are inconsistent: {row.groups()}")
+        statistics[name] = dict(start=first, end=last, min=low, max=high, mean=mean)
+    return statistics
+
+
+def verify_statistics_page(pages, settings):
+    """The chart comes first and the statistics follow on the next page."""
+    found = [number for number, page in enumerate(pages, 1) if STATISTICS_HEADING.search(page)]
+    if not found or found[0] != settings.pages + 1:
+        raise RuntimeError(f"Statistics must follow the chart on page {settings.pages + 1}; found on {found or 'no page'}")
+
+
 def verify_text(text, group, chart, settings):
     verify_identity(text, group, settings)
     only_messages = message_only(settings)
@@ -96,6 +141,8 @@ def verify_text(text, group, chart, settings):
         raise RuntimeError(f"Report is missing channels: {', '.join(missing)}")
     verify_boundaries(text, chart)
     evidence = verify_date_range(text, chart)
+    if getattr(settings, "range_statistics", False) and not only_messages:
+        evidence["statistics"] = verify_range_statistics(text, chart)
     evidence["deselectedChannelsInMessages"] = verify_channel_scope(text, chart, settings)
     return evidence
 

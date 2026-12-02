@@ -10,28 +10,16 @@
   <main>
     <header>
       <h1>Report Runner</h1>
-      <p class="sub">SLS733(EUT-01) &middot; channel, pen and message log PDFs for each channel &middot; times in IST (+05:30)</p>
+      <p class="sub">SLS733(EUT-01) &middot; channel, pen and message log PDFs &middot; times in IST (+05:30)</p>
     </header>
 
     <section class="card">
-      <h2>Time range</h2>
+      <h2>Report day</h2>
       <div class="grid">
         <fieldset>
-          <legend>Start</legend>
-          <label>Date <input type="date" id="startDate" required></label>
-          <label>Time <input type="time" id="startTime" value="00:00" required></label>
+          <legend>Day (fixed 24 hours, 23:58 to 23:58)</legend>
+          <label>Date <input type="date" id="reportDate" required></label>
         </fieldset>
-        <fieldset>
-          <legend>End</legend>
-          <label>Date <input type="date" id="endDate" required></label>
-          <label>Time <input type="time" id="endTime" value="00:00" required></label>
-        </fieldset>
-      </div>
-      <div class="quick">
-        <span>Quick set:</span>
-        <button type="button" class="link" id="wholeDay">Whole day (start date)</button>
-        <button type="button" class="link" data-hours="4">4 hours from start</button>
-        <button type="button" class="link" data-hours="8">8 hours from start</button>
       </div>
       <p class="available" id="available" hidden></p>
       <label class="check"><input type="checkbox" id="showBrowser" checked> Show browser window while it runs</label>
@@ -63,7 +51,7 @@
       <p class="path" id="folder"></p>
     </section>
 
-    <p class="foot">Imports into Reviewer are blocked. Re-running the same dates reuses finished reports and continues an unfinished run; new dates create a new run folder. Closing the Report Runner window does not stop a run.</p>
+    <p class="foot">Imports into Reviewer are blocked. Re-running the same date reuses finished reports and continues an unfinished run; a new date creates a new run folder. Closing the Report Runner window does not stop a run.</p>
   </main>
   <script src="/app.js"></script>
 </body>

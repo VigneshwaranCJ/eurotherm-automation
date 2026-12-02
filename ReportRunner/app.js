@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const fields = ["startDate", "startTime", "endDate", "endTime"].map($);
+const DAY_CUT = "23:58"; // A report day runs from this time on the previous day to this time on the chosen day.
 let polling = null;
 let available = null; // Reviewer's data range for the record, from the latest run that checked it.
 
@@ -14,29 +14,23 @@ function checkAvailable() {
   const box = $("available");
   if (!available) { box.hidden = true; return; }
   box.hidden = false;
-  const start = read("start"), end = read("end");
-  const outside = start && end && (start.text < available.start || end.text > available.end);
+  const day = readDay();
+  const outside = day && (day.start < available.start || day.end > available.end);
   box.classList.toggle("outside", !!outside);
   box.textContent = `Reviewer has data for ${available.record} from ${show(available.start)} to ${show(available.end)} IST`
     + (available.checked ? ` (checked ${available.checked}).` : ".")
-    + (outside ? " Your range goes outside this, so the run will be refused unless new data has arrived since." : "");
+    + (outside ? " This day is not fully inside it, so the run will be refused unless new data has arrived since." : "");
 }
 
 function pad(n) { return String(n).padStart(2, "0"); }
 function dateValue(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
-function timeValue(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 
-// Dates are read as wall-clock values; the server adds +05:30.
-function read(prefix) {
-  const date = $(prefix + "Date").value, time = $(prefix + "Time").value;
-  if (!date || !time) return null;
-  const [y, m, d] = date.split("-").map(Number), [h, min] = time.split(":").map(Number);
-  return { text: `${date}T${time}`, value: new Date(y, m - 1, d, h, min) };
-}
-
-function write(prefix, d) {
-  $(prefix + "Date").value = dateValue(d);
-  $(prefix + "Time").value = timeValue(d);
+// The chosen day as IST wall-clock stamps; the server works out the same range.
+function readDay() {
+  const date = $("reportDate").value;
+  if (!date) return null;
+  const [y, m, d] = date.split("-").map(Number);
+  return { date, start: `${dateValue(new Date(y, m - 1, d - 1))}T${DAY_CUT}`, end: `${date}T${DAY_CUT}` };
 }
 
 function duration(minutes) {
@@ -45,12 +39,9 @@ function duration(minutes) {
 }
 
 function updateSummary() {
-  const start = read("start"), end = read("end");
-  if (!start || !end) { $("summary").textContent = "Choose a start and end."; return false; }
-  const minutes = Math.round((end.value - start.value) / 60000);
-  if (minutes <= 0) { $("summary").textContent = "End must be after start."; return false; }
-  const fmt = (r) => r.value.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  $("summary").textContent = `${fmt(start)} to ${fmt(end)} IST (${duration(minutes)})`;
+  const day = readDay();
+  if (!day) { $("summary").textContent = "Choose a date."; return false; }
+  $("summary").textContent = `${show(day.start)} to ${show(day.end)} IST (24 h)`;
   checkAvailable();
   return true;
 }
@@ -75,7 +66,7 @@ function render(s) {
   checkAvailable();
   const otherActive = !s.running && s.lock === "active";
   $("run").disabled = s.running || s.lock !== "none";
-  fields.forEach((f) => { f.disabled = s.running; });
+  $("reportDate").disabled = s.running;
   $("showBrowser").disabled = s.running;
   $("stop").hidden = !s.running;
   $("stop").disabled = s.outcome === "Stopping";
@@ -128,6 +119,7 @@ function render(s) {
 }
 
 function friendly(error) {
+  if (error.includes("INPUT_NOT_IN_REVIEWER")) return "The input file is not in Reviewer and imports are blocked, so the run stopped before doing anything. In Input UHH file, choose a file marked 'in Reviewer'.";
   if (error.includes("INTERVAL_OUTSIDE_INPUT")) return "The input file still needs importing and does not cover that range. Pick dates inside the file's recording.";
   if (/MISSING_DATA|no measurement samples|no recording range/i.test(error)) {
     // The automation says exactly what was requested, what Reviewer has, and which side misses.
@@ -135,6 +127,7 @@ function friendly(error) {
     const range = detail || (available ? `Reviewer has data from ${show(available.start)} to ${show(available.end)} IST.` : "");
     return `No reports were made: Reviewer has no data for this record in that range. ${range} Pick dates inside the data range, or wait until newer recordings reach Reviewer.`;
   }
+  if (error.includes("RECORDING_INTERRUPTED")) return "The recording was interrupted during this day, for example by a power cut or restart, so Reviewer cannot give one set of statistics for it. The run stopped. Choose another day.";
   if (error.includes("Timeout")) return "Reviewer did not respond in time. Check that Reviewer is working, then press Run again with the same dates to continue where it stopped.";
   if (error.includes("ended unexpectedly")) return "The run was closed before it finished. Press Run again with the same dates to continue where it stopped.";
   return error;
@@ -156,9 +149,9 @@ function startPolling() {
 
 $("run").addEventListener("click", async () => {
   $("message").textContent = "";
-  if (!updateSummary()) { $("message").textContent = "Please set a valid start and end."; return; }
+  if (!updateSummary()) { $("message").textContent = "Choose a report date."; return; }
   try {
-    render(await api("/api/run", { start: read("start").text, end: read("end").text, showBrowser: $("showBrowser").checked }));
+    render(await api("/api/run", { date: readDay().date, showBrowser: $("showBrowser").checked }));
     startPolling();
   } catch (e) { $("message").textContent = e.message; }
 });
@@ -171,33 +164,15 @@ $("openFolder").addEventListener("click", async () => {
   try { await api("/api/open-folder", {}); } catch (e) { $("message").textContent = e.message; }
 });
 
-$("wholeDay").addEventListener("click", () => {
-  const start = read("start");
-  const base = start ? start.value : new Date();
-  const day = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-  write("start", day);
-  write("end", new Date(day.getTime() + 24 * 3600000));
-  updateSummary();
-});
-
-document.querySelectorAll("[data-hours]").forEach((b) => b.addEventListener("click", () => {
-  const start = read("start");
-  if (!start) { $("message").textContent = "Set the start first."; return; }
-  write("end", new Date(start.value.getTime() + Number(b.dataset.hours) * 3600000));
-  updateSummary();
-}));
-
-fields.forEach((f) => f.addEventListener("input", updateSummary));
+$("reportDate").addEventListener("input", updateSummary);
 
 function syncHint() { $("browserHint").hidden = !$("showBrowser").checked; }
 $("showBrowser").addEventListener("change", syncHint);
 
-// Default: yesterday, whole day.
+// Default: yesterday.
 (() => {
   const today = new Date();
-  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  write("start", yesterday);
-  write("end", new Date(yesterday.getTime() + 24 * 3600000));
+  $("reportDate").value = dateValue(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
   updateSummary();
 })();
 
@@ -205,8 +180,7 @@ api("/api/status").then((s) => {
   render(s);
   if (s.running) {
     // A run started earlier (or before the server restarted): show its dates and follow it.
-    $("startDate").value = s.start.slice(0, 10); $("startTime").value = s.start.slice(11);
-    $("endDate").value = s.end.slice(0, 10); $("endTime").value = s.end.slice(11);
+    $("reportDate").value = s.end.slice(0, 10);
     $("showBrowser").checked = !!s.showBrowser;
     syncHint();
     updateSummary();

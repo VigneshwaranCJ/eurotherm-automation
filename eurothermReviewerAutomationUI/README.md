@@ -1,48 +1,62 @@
-﻿# Eurotherm history UI
+﻿# Report Runner UI
 
-This React UI reads real run logs and output files through a local Python API with Run and Rerun controls.
+A React page for running the Eurotherm report automation for a chosen day. It does what
+`D:\Ceiyone\ReportRunner` does: the same controls, the same server, and the same rules.
 
-Start the API in one PowerShell terminal:
+- Pick a date. The report day is fixed: 23:58 on the previous day to 23:58 on that day (IST, +05:30, 24-hour clock).
+- See Reviewer's data range for SLS733(EUT-01), with a warning when the day is not fully inside it.
+- Run, with or without a visible browser window, and stop after the current report.
+- Follow progress: reports done out of 78, time used, estimated time left, current profile and channel, and recent activity.
+- Clear a lock left by an interrupted run, and open the output folder.
+
+Imports into Reviewer stay blocked. Re-running the same date reuses finished reports and continues
+an unfinished run. Closing the page or the server window does not stop a run.
+
+## Start
+
+Double-click `Start.cmd`. It starts the Report Runner server (`D:\Ceiyone\ReportRunner\server.py`,
+port 8780) minimized, then opens this page at http://127.0.0.1:5173.
+
+To start it by hand, open two terminals:
 
 ```powershell
-cd D:\Ceiyone\EurothermReviewerAutomationPython
-.\.venv\Scripts\python.exe -m reviewer.history_api
-```
+# 1. The server that starts and tracks runs
+D:\Ceiyone\EurothermReviewerAutomationPython\.venv\Scripts\python.exe D:\Ceiyone\ReportRunner\server.py
 
-Start the UI in another terminal:
-
-```powershell
+# 2. This page
 cd D:\Ceiyone\eurothermReviewerAutomationUI
 npm run dev
 ```
 
-Open the URL printed by Vite. Keep both terminals running. The UI refreshes every 2 seconds and groups records by IST date. Vite proxies /api to localhost port 8765; preview uses the same proxy. A separately deployed production build needs an equivalent API proxy.
+Requires Node.js and `npm install` once in this folder.
 
-The API uses the Python project's configured LOG_DIR, REPORT_OUTPUT_DIR, and DOWNLOAD_DIR. It exposes known output files and run logs only. Use Run automation to launch report, report preview, diagnostics, data sources, discovery, or input checking. Rerun creates a new execution using the current .env configuration. Only one UI execution runs at a time; the existing automation lock also prevents overlap with CLI runs. UI execution metadata and console logs persist under LOG_DIR/ui-runs. Keep the API running during execution. After an API restart, an unconfirmed execution shows Unknown; check its logs before rerunning.
+## How it connects
 
-Failed runs show Failed. Verified PDFs and completed runs show Success. Older runs without a completion event show Unknown. Existing files without matching run evidence show Available. Unsupported download actions are not fabricated.
+The page calls `/api/status`, `/api/run`, `/api/stop`, `/api/clear-lock` and `/api/open-folder`.
+Vite forwards them to the server on 127.0.0.1:8780 (see `vite.config.js`). The server accepts
+requests only from its own address. The proxy therefore presents this page's requests as
+same-origin, and requests from any other website are still refused. The page polls every 3 s while
+a run is active, and keeps retrying while the server cannot be reached.
 
+The record, channels, shared-PDF rooms, workflow file and output folder are set in `server.py` and its
+workflow file. The 23:58 day boundary is `DAY_CUT` in `server.py`; the server works out the range itself
+and refuses a day that has not finished.
 
-## UI modules and verification
+## Code
 
-`src/App.jsx` composes the page. `src/components/` contains RunControls, HistoryTable, RunDetails, and StatusBadge. `src/hooks/useAutomation.js` owns polling and execution state; `src/services/automation.js` handles API requests; `src/utils/history.js` groups dates and labels commands.
+| Path | Purpose |
+| --- | --- |
+| `src/App.jsx` | Page layout and messages |
+| `src/components/ReportDayCard.jsx` | Report date, browser option, Run/Stop, Clear lock |
+| `src/components/ProgressCard.jsx` | Status badge, progress bar, activity, output folder |
+| `src/hooks/useRunner.js` | Status polling and actions |
+| `src/services/runner.js` | Requests to the server |
+| `src/lib/time.js`, `src/lib/status.js` | Range, summary, progress and error text (no React; unit-tested) |
 
-Run build and lint in the UI folder:
+## Checks
 
 ```powershell
-npm run build
+npm test        # unit tests (node:test)
 npm run lint
+npm run build
 ```
-
-Run verification from the Python project:
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe tools/test_ui_browser.py
-.\.venv\Scripts\python.exe tools/test_ui_automation.py
-```
-
-The browser check uses deterministic API responses to test controls, polling, details, status changes, and mobile layout. It requires the UI build and installed Chrome. The live automation check performs input checking, reruns it, then validates the report preview. It downloads a PDF only if preview validation succeeds. It uses HEADLESS=true for that test process and leaves .env unchanged. Results are saved to the Python logs/ui-automation-smoke.json file.
-
-On 14 Oct 2026, real API Run and Rerun input checks passed. Report preview failed with a 90-second timeout on Reviewer's Data Sources page after browser resource errors. A new PDF download was not verified. Browser checks and 44 Python tests passed.
-

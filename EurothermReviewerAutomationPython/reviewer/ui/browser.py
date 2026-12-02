@@ -4,6 +4,29 @@ from urllib.parse import urlparse
 from playwright.sync_api import Error, sync_playwright
 
 
+def _wait_ready(page):
+    page.set_default_timeout(30000)
+    page.wait_for_function(
+        "() => window.angular?.element(document.body).scope()?.$root.globalSettings?.dateFormat",
+        timeout=90000,
+    )
+
+
+def replace_page(page, settings):
+    """Open Reviewer in a new tab of the same session and close the crashed one.
+
+    The context is kept, so its TLS and localhost-only rules still apply.
+    """
+    fresh = page.context.new_page()
+    fresh.goto(settings.url, timeout=90000)
+    _wait_ready(fresh)
+    try:
+        page.close()
+    except Error:
+        pass  # The crashed tab is already unusable.
+    return fresh
+
+
 @contextmanager
 def open_reviewer(settings):
     with sync_playwright() as playwright:
@@ -29,11 +52,7 @@ def open_reviewer(settings):
                 )
                 page = context.new_page()
                 page.goto(settings.url, timeout=90000)
-            page.set_default_timeout(30000)
-            page.wait_for_function(
-                "() => window.angular?.element(document.body).scope()?.$root.globalSettings?.dateFormat",
-                timeout=90000,
-            )
+            _wait_ready(page)
             yield page
         finally:
             browser.close()

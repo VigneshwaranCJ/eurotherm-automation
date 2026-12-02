@@ -63,7 +63,18 @@ def describe_gap(group, interval):
         return text + f"The whole range is after the last data: it starts {span(start - last)} after the data ends."
     if end <= first:
         return text + f"The whole range is before the first data: it ends {span(first - end)} before the data starts."
+    if end > last:
+        return text + f"The last {span(end - last)} of the range is after the data ends."
+    if start < first:
+        return text + f"The first {span(first - start)} of the range is before the data starts."
     return text + "The range does not overlap the recorded data."
+
+
+def require_full_range(group, interval):
+    """A fixed-day report must not silently cover less than the day: Reviewer needs data up to both ends."""
+    start, end = utc_time(interval["start"]), utc_time(interval["end"])
+    if utc_time(group["dataStart"]) > start or utc_time(group["dataEnd"]) < end:
+        raise WorkflowError("MISSING_DATA", "Reviewer's data does not cover the whole requested range. " + describe_gap(group, interval), interval)
 
 
 def latest_available(group):

@@ -25,8 +25,8 @@ def profile_folder(settings, profile, config, run_folder):
 
 
 def channel_report_name(channel):
-    """`channel` is (position in the approved list, exact name); the number keeps files in list order."""
-    index, name = channel
+    """`channel` is (position, report name, ...); the number keeps files in list order."""
+    index, name = channel[:2]
     return f'{index:02d}_{safe_name(name)}.pdf'
 
 
@@ -47,4 +47,5 @@ def profile_settings(settings, profile, config, run_folder, channel=None):
     return replace(settings, reports=folder, report_name=report_name, title=title,
                    include_chart=not messages, include_values=pen,
                    include_messages=pen or messages, separate_messages=pen or messages,
-                   cursor_statistics=True)
+                   cursor_statistics=True,
+                   range_statistics=getattr(config, 'range_statistics', False) and not messages)

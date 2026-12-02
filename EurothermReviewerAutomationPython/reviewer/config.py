@@ -50,6 +50,10 @@ class Settings:
     recording_date: str = ''
     source_key: str = ''
     report_name: str = ''
+    # Full-page chart and Preview screenshots for every report; failures are always captured.
+    report_screenshots: bool = False
+    # Two range cursors: the statistics page shows Range Start, Range End, Min, Max and Avg.
+    range_statistics: bool = False
 
     @classmethod
     def load(cls, env=None):
@@ -107,6 +111,7 @@ class Settings:
             positive("REPORT_CHART_WIDTH_PAGES", 1), positive("REPORT_MAJOR_DIVISIONS", 10),
             positive("REPORT_MINOR_DIVISIONS", 50), get("GROUP_NAME"), get("BATCH_NAME"),
             get("START_DATETIME"), get("END_DATETIME"),
+            report_screenshots=flag("REPORT_SCREENSHOTS"),
         )
 
     def prepare(self):

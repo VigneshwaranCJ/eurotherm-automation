@@ -1,38 +1,57 @@
 ﻿import './App.css'
-import RunControls from './components/RunControls'
-import HistoryTable from './components/HistoryTable'
-import Overview from './components/Overview'
-import WorkflowSetup from './components/WorkflowSetup'
-import ActiveRun from './components/ActiveRun'
-import BatchControls from './components/BatchControls'
-import { useAutomation } from './hooks/useAutomation'
+import { useState } from 'react'
+import ReportDayCard from './components/ReportDayCard'
+import ProgressCard from './components/ProgressCard'
+import InputCard from './components/InputCard'
+import { useRunner } from './hooks/useRunner'
+import { OTHER_ACTIVE, friendly, otherRunActive } from './lib/status'
+import { summarize, yesterday } from './lib/time'
 
-function App() {
-  const automation = useAutomation()
-  const connected = !automation.loading && !automation.error
+export default function App() {
+  const [date, setDate] = useState(() => yesterday())
+  const [showBrowser, setShowBrowser] = useState(true)
+  // A run started earlier (or before the server restarted): show its date and follow it.
+  const runner = useRunner((s) => {
+    setDate(s.end.slice(0, 10))
+    setShowBrowser(!!s.showBrowser)
+  })
+  const s = runner.status
+
+  const message = runner.actionError
+    || (otherRunActive(s) ? OTHER_ACTIVE : '')
+    || (s?.outcome === 'Failed' && s.error ? friendly(s.error, s.dataRange) : '')
+    || runner.connectionError
+
+  function run() {
+    if (!summarize(date).valid) { runner.setActionError('Choose a report date.'); return }
+    runner.run({ date, showBrowser })
+  }
+
   return (
-    <>
-      <nav className="topbar" aria-label="Application">
-        <a className="brand" href="#main"><span className="brand-mark" aria-hidden="true">E</span><span>EUROTHERM <span className="brand-light">REVIEWER</span></span></a>
-        <span className={`connection ${connected ? 'online' : ''}`}><i aria-hidden="true" />{automation.loading ? 'Connecting' : connected ? 'System connected' : 'Connection lost'}</span>
-      </nav>
-      <main className="history-page" id="main">
-        <header className="page-header">
-          <div><p className="eyebrow">AUTOMATION WORKSPACE</p><h1>Download history</h1><p className="description">Run your workflows. Follow every result.</p></div>
-          <span className="timezone">All dates & times in IST</span>
-        </header>
-        <Overview records={automation.records} loading={automation.loading} />
-        <BatchControls {...automation} />
-        <WorkflowSetup workflow={automation.workflow} />
-        <ActiveRun record={automation.records.find((record) => record.status === 'Running')} />
-        <RunControls commands={automation.commands} workflow={automation.workflow} busy={automation.busy} disconnected={!!automation.error} onRun={automation.launch} />
-        {automation.runError && <div className="connection-error" role="alert"><strong>Couldn’t start automation</strong><p>{automation.runError}</p></div>}
-        {automation.error && <div className="connection-error" role="alert"><strong>Backend connection unavailable</strong><p>{automation.error}{automation.records.length > 0 && ' Showing the last loaded records.'}</p></div>}
-        <HistoryTable {...automation} onRun={automation.launch} />
-        <footer className="page-footer"><span>Eurotherm Reviewer · Automation workspace</span><span>History updates automatically every 2 seconds</span></footer>
-      </main>
-    </>
+    <main>
+      <header>
+        <h1>Report Runner</h1>
+        <p className="sub">
+          {s?.dataRange?.record || 'SLS733(EUT-01)'}
+          {s?.channels ? ` · ${s.channels} channels` : ''}{s?.reportsPerDay ? ` · ${s.reportsPerDay} PDFs per day` : ''} · times in IST ({s?.offset || '+05:30'})
+        </p>
+      </header>
+
+      <ReportDayCard
+        date={date} onDate={(next) => { runner.setActionError(''); setDate(next) }}
+        showBrowser={showBrowser} onShowBrowser={setShowBrowser}
+        status={s} pending={runner.pending} message={message}
+        onRun={run} onStop={runner.stop} onClearLock={runner.clearLock}
+      />
+
+      <InputCard disabled={!!s?.running || s?.lock === 'active'} onSaved={runner.refresh} />
+
+      {s?.outcome && <ProgressCard status={s} pending={runner.pending} onOpenFolder={runner.openFolder} />}
+
+      <p className="foot">
+        Imports into Reviewer are blocked. Re-running the same date reuses finished reports and continues an
+        unfinished run; a new date creates a new run folder. Closing this page or the server window does not stop a run.
+      </p>
+    </main>
   )
 }
-
-export default App
