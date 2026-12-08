@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type ProxyOptions } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
 // The Report Runner server (D:\Ceiyone\ReportRunner\server.py) does the work; this page only calls its /api.
@@ -12,7 +12,7 @@ const PREVIEW_PORT = 4173
 // Requests from any other origin keep their Origin header and the server refuses them.
 const OWN_ORIGIN = new RegExp(`^http://(localhost|127\\.0\\.0\\.1):(${DEV_PORT}|${PREVIEW_PORT})$`)
 
-const api = {
+const api: ProxyOptions = {
   target: RUNNER,
   changeOrigin: true, // Host: 127.0.0.1:8780, as the server requires.
   configure(proxy) {

@@ -16,12 +16,16 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PROJECT = Path(r"D:\Ceiyone\EurothermReviewerAutomationPython")
+# The automation project: REPORT_RUNNER_PROJECT if set, else the site install, else the copy beside this folder.
+SITE_PROJECT = Path(r"D:\Ceiyone\EurothermReviewerAutomationPython")
+PROJECT = Path(os.environ.get("REPORT_RUNNER_PROJECT")
+               or (SITE_PROJECT if SITE_PROJECT.is_dir() else HERE.parent / "EurothermReviewerAutomationPython"))
 PYTHON = PROJECT / ".venv" / "Scripts" / "python.exe"
 CONFIG = PROJECT / ".tmp" / "e2e" / "r5" / "wf-day.json"
 LOCK = PROJECT / ".tmp" / "automation.lock"
@@ -135,8 +139,8 @@ def data_range():
 
 
 def local_time(event):
-    try:  # Event times are UTC; show this PC's local time.
-        return datetime.fromisoformat(event["time"].replace("Z", "+00:00")).astimezone()
+    try:  # Event times are UTC; the page shows IST whatever zone this PC is set to.
+        return datetime.fromisoformat(event["time"].replace("Z", "+00:00")).astimezone(IST)
     except (KeyError, ValueError):
         return None
 
@@ -257,7 +261,7 @@ def input_info(folder=None, filename=None):
         index = archive_index()
         result["total"] = len(files)
         result["files"] = [dict(name=p.name, path=str(p.relative_to(path)), size=p.stat().st_size,
-                                modified=datetime.fromtimestamp(p.stat().st_mtime).strftime("%d/%m/%Y %H:%M"),
+                                modified=datetime.fromtimestamp(p.stat().st_mtime, IST).strftime("%d/%m/%Y %H:%M"),
                                 inReviewer=in_archive(p, index))
                            for p in files[:MAX_LISTED]]
         result["inReviewer"] = sum(1 for p in files if in_archive(p, index))
@@ -362,7 +366,7 @@ def start_run(body):
         if not CONFIG.is_file():
             raise ValueError(f"Configuration not found: {CONFIG}")
         RUNS.mkdir(exist_ok=True)
-        name = datetime.now().strftime("%Y%m%d-%H%M%S")
+        name = datetime.now(IST).strftime("%Y%m%d-%H%M%S")
         log, stop = RUNS / f"{name}.log", RUNS / f"{name}.stop"
         # These values override .env for this run only; .env itself is not changed.
         env = dict(os.environ, REVIEWER_BLOCK_IMPORTS="true", HEADLESS="false" if show else "true",
@@ -375,7 +379,7 @@ def start_run(body):
                                        stdout=stream, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                        creationflags=flags, close_fds=True)
         save_run(dict(pid=process.pid, log=str(log), stop=str(stop), start=start, end=end, began=time.time(), totalReports=expected_reports()[0],
-                      startedAt=datetime.now().strftime("%d/%m/%Y %H:%M:%S"), showBrowser=show))
+                      startedAt=datetime.now(IST).strftime("%d/%m/%Y %H:%M:%S"), showBrowser=show))
 
 
 def stop_run():
@@ -425,7 +429,40 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def body(self):
+        """The request's JSON object (at most 10 kB)."""
+        length = min(int(self.headers.get("Content-Length") or 0), 10000)
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError:
+            raise ValueError("The request is not valid JSON") from None
+        if not isinstance(body, dict):
+            raise ValueError("The request must be a JSON object")
+        return body
+
+    def answer(self, handler):
+        """Runs a request; a refusal is 400 and any other failure 500, both with the reason, so the page can show it."""
+        try:
+            handler()
+        except (ValueError, OSError, subprocess.TimeoutExpired) as error:
+            self.reply_error(400, str(error) or type(error).__name__)
+        except Exception as error:  # noqa: BLE001  (a bug or damaged state file must not leave the page without an answer)
+            traceback.print_exc()
+            self.reply_error(500, f"Report Runner server error: {type(error).__name__}: {error}")
+
+    def reply_error(self, code, message):
+        try:
+            self.send(code, dict(error=message))
+        except OSError:
+            pass  # the page went away before the answer
+
     def do_GET(self):
+        self.answer(self.get)
+
+    def do_POST(self):
+        self.answer(self.post)
+
+    def get(self):
         if not self.allowed():
             return self.send(403, dict(error="Forbidden"))
         if self.path == "/api/status":
@@ -435,34 +472,23 @@ class Handler(BaseHTTPRequestHandler):
             # keep_blank_values: an empty file= means "no file chosen", not "use the saved one".
             query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
             folder, filename = query.get("folder", [None])[0], query.get("file", [None])[0]
-            try:
-                return self.send(200, input_info(folder, filename))
-            except OSError as error:
-                return self.send(400, dict(error=str(error)))
+            return self.send(200, input_info(folder, filename))
         if self.path in FILES:
             name, kind = FILES[self.path]
             return self.send(200, (HERE / name).read_bytes(), kind)
         self.send(404, dict(error="Not found"))
 
-    def do_POST(self):
+    def post(self):
         if not self.allowed() or self.headers.get("Content-Type") != "application/json":
             return self.send(403, dict(error="Forbidden"))
         if self.path == "/api/input":
-            try:
-                length = min(int(self.headers.get("Content-Length") or 0), 10000)
-                return self.send(200, set_input(json.loads(self.rfile.read(length) or b"{}")))
-            except (ValueError, OSError) as error:
-                return self.send(400, dict(error=str(error)))
+            return self.send(200, set_input(self.body()))
         actions = {"/api/run": start_run, "/api/stop": lambda body: stop_run(),
                    "/api/clear-lock": lambda body: clear_lock(), "/api/open-folder": lambda body: open_folder()}
         if self.path not in actions:
             return self.send(404, dict(error="Not found"))
-        try:
-            length = min(int(self.headers.get("Content-Length") or 0), 10000)
-            actions[self.path](json.loads(self.rfile.read(length) or b"{}"))
-            self.send(200, status())
-        except (ValueError, subprocess.TimeoutExpired) as error:
-            self.send(400, dict(error=str(error)))
+        actions[self.path](self.body())
+        self.send(200, status())
 
 
 if __name__ == "__main__":

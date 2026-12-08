@@ -1,57 +1,83 @@
-﻿import './App.css'
-import { useState } from 'react'
-import ReportDayCard from './components/ReportDayCard'
-import ProgressCard from './components/ProgressCard'
-import InputCard from './components/InputCard'
-import { useRunner } from './hooks/useRunner'
-import { OTHER_ACTIVE, friendly, otherRunActive } from './lib/status'
-import { summarize, yesterday } from './lib/time'
+// Report Runner: the page frame, keyboard shortcuts and the four tabs.
+import { useEffect, useRef, useState } from 'react'
+import { AppProvider, TABS, useApp, type Tab } from './state/app'
+import { CompanyLogo, Footer, Header, HelpDrawer, Login, Sidebar, Toast } from './components/Shell'
+import { Icon } from './lib/icons'
+import { connectionText, hasRun, progress } from './lib/status'
+import { RECORD } from './lib/channels'
+import { genStamp } from './lib/runs'
+import RunPage from './pages/RunPage'
+import SetupPage from './pages/SetupPage'
+import ReportsPage from './pages/ReportsPage'
+import HistoryPage from './pages/HistoryPage'
+import * as local from './services/local'
+
+const TITLES: Record<Tab, string> = { run: 'Run reports', setup: 'Setup', reports: 'Reports', history: 'Run history' }
+const PAGES: Record<Tab, () => React.JSX.Element> = { run: RunPage, setup: SetupPage, reports: ReportsPage, history: HistoryPage }
+const ANNOUNCE: Record<string, string> = { offline: 'Server not reachable', Running: 'Run started', Stopping: 'Stopping after the current report', Completed: 'Run completed', Stopped: 'Run stopped', Failed: 'Run failed', other: 'Another automation run is active' }
+
+function Frame() {
+  const { user, st, conn, runner, tab, selectTab, dirty } = useApp()
+  const [navCollapsed, setNavCollapsed] = useState(() => local.loadFlag('rr-nav-collapsed'))
+  const help = useRef<HTMLDialogElement>(null), helpOpener = useRef<HTMLElement | null>(null)
+
+  useEffect(() => { document.body.classList.toggle('signed-out', !user) }, [user])
+  useEffect(() => { document.body.classList.toggle('nav-collapsed', navCollapsed); local.saveFlag('rr-nav-collapsed', navCollapsed) }, [navCollapsed])
+  useEffect(() => {
+    const p = hasRun(st) && st.running ? `${progress(st).pct}% · ` : st?.outcome === 'Completed' ? '✓ ' : st?.outcome === 'Failed' ? '✗ ' : ''
+    document.title = `${p}Report Runner`
+  }, [st])
+  // A warning before leaving with unsaved setup changes.
+  useEffect(() => {
+    if (!dirty) return undefined
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    addEventListener('beforeunload', warn); return () => removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  const openHelp = () => { helpOpener.current = document.activeElement as HTMLElement | null; help.current?.showModal() }
+  const toggleNav = () => setNavCollapsed((c) => !c)
+
+  // Shortcuts: Shift+R run, 1–4 tabs, ? help, [ menu. Ignored while typing or while a dialog is open.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (!user || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
+      const t = e.target as HTMLElement
+      if (t.closest?.('input, select, textarea, [contenteditable="true"]')) return
+      if (e.key === 'R' && e.shiftKey) { if (tab === 'run') { e.preventDefault(); dispatchEvent(new Event('rr-run')) } return }
+      if (e.key === '?') { e.preventDefault(); openHelp(); return }
+      if (e.key === '[') { e.preventDefault(); toggleNav(); return }
+      const n = Number(e.key)
+      if (n >= 1 && n <= TABS.length) { e.preventDefault(); selectTab(TABS[n - 1]) }
+    }
+    addEventListener('keydown', on); return () => removeEventListener('keydown', on)
+  }, [user, tab, selectTab])
+
+  const key = !conn ? 'offline' : st?.outcome || (st?.lock === 'active' ? 'other' : 'idle')
+  if (!user) return <><Login /><Toast /></>
+  const Page = PAGES[tab]
+  return (
+    <>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
+      <Header navCollapsed={navCollapsed} onToggleNav={toggleNav} onHelp={openHelp} />
+      <div className="shell">
+        <Sidebar navCollapsed={navCollapsed} onToggleNav={toggleNav} onHelp={openHelp} />
+        <main id="main" className="wrap" tabIndex={-1}>
+          <div className="print-head" aria-hidden="true">
+            <div className="ph-l"><span><CompanyLogo /></span><div><strong>Report Runner</strong><span> · {TITLES[tab]} · {st?.dataRange?.record || RECORD}</span></div></div>
+            <div className="ph-r">Printed {genStamp()} by {user} · times in IST</div>
+          </div>
+          {!conn && tab !== 'run' && <div className="banner bad" role="alert"><Icon name="offline" /><span>{connectionText(runner.connectionError)} Retrying every 3 seconds…</span></div>}
+          <Page />
+          <Footer />
+        </main>
+      </div>
+      <p className="sr-only" aria-live="polite">{ANNOUNCE[key] || ''}</p>
+      <HelpDrawer dialogRef={help} onClosed={() => helpOpener.current?.focus()} />
+      <Toast />
+    </>
+  )
+}
 
 export default function App() {
-  const [date, setDate] = useState(() => yesterday())
-  const [showBrowser, setShowBrowser] = useState(true)
-  // A run started earlier (or before the server restarted): show its date and follow it.
-  const runner = useRunner((s) => {
-    setDate(s.end.slice(0, 10))
-    setShowBrowser(!!s.showBrowser)
-  })
-  const s = runner.status
-
-  const message = runner.actionError
-    || (otherRunActive(s) ? OTHER_ACTIVE : '')
-    || (s?.outcome === 'Failed' && s.error ? friendly(s.error, s.dataRange) : '')
-    || runner.connectionError
-
-  function run() {
-    if (!summarize(date).valid) { runner.setActionError('Choose a report date.'); return }
-    runner.run({ date, showBrowser })
-  }
-
-  return (
-    <main>
-      <header>
-        <h1>Report Runner</h1>
-        <p className="sub">
-          {s?.dataRange?.record || 'SLS733(EUT-01)'}
-          {s?.channels ? ` · ${s.channels} channels` : ''}{s?.reportsPerDay ? ` · ${s.reportsPerDay} PDFs per day` : ''} · times in IST ({s?.offset || '+05:30'})
-        </p>
-      </header>
-
-      <ReportDayCard
-        date={date} onDate={(next) => { runner.setActionError(''); setDate(next) }}
-        showBrowser={showBrowser} onShowBrowser={setShowBrowser}
-        status={s} pending={runner.pending} message={message}
-        onRun={run} onStop={runner.stop} onClearLock={runner.clearLock}
-      />
-
-      <InputCard disabled={!!s?.running || s?.lock === 'active'} onSaved={runner.refresh} />
-
-      {s?.outcome && <ProgressCard status={s} pending={runner.pending} onOpenFolder={runner.openFolder} />}
-
-      <p className="foot">
-        Imports into Reviewer are blocked. Re-running the same date reuses finished reports and continues an
-        unfinished run; a new date creates a new run folder. Closing this page or the server window does not stop a run.
-      </p>
-    </main>
-  )
+  return <AppProvider><Frame /></AppProvider>
 }

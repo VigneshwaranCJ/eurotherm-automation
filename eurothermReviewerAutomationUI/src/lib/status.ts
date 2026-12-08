@@ -1,21 +1,28 @@
 // Turns the Report Runner server's /api/status answer into what the page shows.
-import { duration, elapsed, showStamp } from './time.js'
+import type { DataRange, RunStatus, Status } from '../types.ts'
+import { duration, elapsed, showStamp } from './time.ts'
 
 export const CONNECTION_ERROR =
   'Cannot reach the Report Runner server (127.0.0.1:8780). Start it with Start.cmd in this folder, or D:\\Ceiyone\\ReportRunner\\Start.cmd.'
 
+/** The page cannot use the server: unreachable, or its status request failed with this server error. */
+export const connectionText = (error: string) => error === CONNECTION_ERROR ? error : `The Report Runner server answered with an error: ${error}`
+
 export const OTHER_ACTIVE =
   'Another automation run is active (started outside this page). Run is disabled until it finishes.'
 
-export const BADGE = { Running: 'running', Stopping: 'stopped', Completed: 'done', Stopped: 'stopped', Failed: 'failed' }
+export const BADGE: Record<string, string> = { Running: 'running', Stopping: 'stopped', Completed: 'done', Stopped: 'stopped', Failed: 'failed' }
 
 /** A run started elsewhere holds the automation lock while this page has no run of its own. */
-export const otherRunActive = (s) => !!s && !s.running && s.lock === 'active'
+export const otherRunActive = (s: Status | null): boolean => !!s && !s.running && s.lock === 'active'
 
 /** Keep following the server while a run (ours or another) is active. */
-export const shouldPoll = (s) => !!s && (s.running || s.lock === 'active')
+export const shouldPoll = (s: Status | null): boolean => !!s && (s.running || s.lock === 'active')
 
-export function progress(s) {
+/** True once the server has a run, so its run fields are there. */
+export const hasRun = (s: Status | null | undefined): s is RunStatus => !!s?.outcome
+
+export function progress(s: RunStatus): { total: number; pct: number; counts: string } {
   // Message PDFs are skipped when the range has no messages: 2 of the 3 profiles remain.
   const total = s.messagesSkipped ? (s.totalReports / 3) * 2 : s.totalReports
   const pct = total ? Math.min(100, Math.round((s.reportsDone / total) * 100)) : 0
@@ -27,7 +34,7 @@ export function progress(s) {
   return { total, pct, counts }
 }
 
-export function nowLine(s) {
+export function nowLine(s: RunStatus): string {
   let now = `Range ${s.start.replace('T', ' ')} to ${s.end.replace('T', ' ')} IST, started ${s.startedAt}`
   if (s.running && s.currentProfile) now = `Now: ${s.currentProfile}${s.currentChannel ? ' – ' + s.currentChannel : ''}`
   if (s.messagesSkipped) now += ' · no messages in this range, message PDFs skipped'
@@ -35,7 +42,7 @@ export function nowLine(s) {
 }
 
 /** A plain-language explanation of a failed run. */
-export function friendly(error, available) {
+export function friendly(error: string, available?: DataRange | null): string {
   if (error.includes('INPUT_NOT_IN_REVIEWER')) {
     return "The input file is not in Reviewer and imports are blocked, so the run stopped before doing anything. In Input UHH file, choose a file marked 'in Reviewer'."
   }

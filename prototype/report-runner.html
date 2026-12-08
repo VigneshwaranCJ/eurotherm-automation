@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB" data-theme="light">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,26 +19,6 @@
   --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Cascadia Mono", ui-monospace, Consolas, "Segoe UI Mono", monospace;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1117; --surface: #151b23; --surface-2: #1b232d; --text: #e6ebf1; --muted: #98a4b3; --line: #28323e; --line-strong: #3d4958;
-    --accent: #5b9bf0; --accent-hover: #7aaff3; --accent-text: #08111d; --focus: #7aaff3; --accent-soft: #14243b;
-    --header: #0a0f15; --header-2: #111923; --header-text: #e6ebf1; --header-muted: #8e9bab;
-    --ok: #5fcf8f; --ok-bg: #12281c; --warn: #f0b45a; --warn-bg: #2b2112; --bad: #f28b82; --bad-bg: #33181a;
-    --info: #7aaff3; --info-bg: #14243b; --neutral: #a9b4c0; --neutral-bg: #212a35;
-    --shadow: 0 1px 2px rgba(0,0,0,.4); --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d1117; --surface: #151b23; --surface-2: #1b232d; --text: #e6ebf1; --muted: #98a4b3; --line: #28323e; --line-strong: #3d4958;
-  --accent: #5b9bf0; --accent-hover: #7aaff3; --accent-text: #08111d; --focus: #7aaff3; --accent-soft: #14243b;
-  --header: #0a0f15; --header-2: #111923; --header-text: #e6ebf1; --header-muted: #8e9bab;
-  --ok: #5fcf8f; --ok-bg: #12281c; --warn: #f0b45a; --warn-bg: #2b2112; --bad: #f28b82; --bad-bg: #33181a;
-  --info: #7aaff3; --info-bg: #14243b; --neutral: #a9b4c0; --neutral-bg: #212a35;
-  --shadow: 0 1px 2px rgba(0,0,0,.4); --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
-  color-scheme: dark;
 }
 
 /* ===== Base ===== */
@@ -90,20 +70,19 @@ button, input, select { font: inherit; color: inherit; }
 .topbar :focus-visible { outline-color: var(--focus); }
 .tsep { width: 1px; height: 24px; background: var(--line); margin: 0 6px; }
 .user { display: flex; align-items: center; gap: 8px; }
-.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); border: 0; display: grid; place-items: center; font-size: .72rem; font-weight: 700; letter-spacing: .03em; flex: none; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); border: 0; display: grid; place-items: center; font-size: .75rem; font-weight: 700; letter-spacing: .03em; flex: none; }
 .uname { font-size: .8rem; line-height: 1.2; }
-.uname small { display: block; color: var(--header-muted); font-size: .7rem; }
+.uname small { display: block; color: var(--header-muted); font-size: .75rem; }
 @media (max-width: 760px) { .uname, .tsep { display: none; } .sub { display: none; } }
 @media (max-width: 420px) { .conn { font-size: 0; padding: 4px; gap: 0; } }
-.navbar { background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
 .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .tabs button { border: 0; background: none; padding: 12px 14px 10px; border-bottom: 2px solid transparent; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .875rem; white-space: nowrap; }
 .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .tabs button:hover { color: var(--text); }
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin: 0 0 var(--sp-4); }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin: 0 0 var(--sp-4); }
 .page-head h1 { font-size: 1.25rem; font-weight: 650; letter-spacing: -.01em; }
 .page-head p { color: var(--muted); font-size: .875rem; margin-top: var(--sp-1); }
-.tag { font-size: .7rem; font-weight: 600; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); vertical-align: 1px; }
+.tag { font-size: .75rem; font-weight: 600; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); vertical-align: 1px; }
 
 /* ===== Banner ===== */
 .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--radius); margin: 16px 0 0; }
@@ -205,19 +184,23 @@ legend { font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-s
 .avail { font-size: .8125rem; margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: 8px; background: var(--surface-2); color: var(--muted); display: flex; gap: 8px; }
 .avail.outside { background: var(--warn-bg); color: var(--warn); }
 .avail.outside span { color: var(--text); }
-.opt-head { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: var(--sp-4) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.opt-head { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: var(--sp-4) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
 .summary { font-weight: 600; margin-top: var(--sp-3); display: flex; gap: var(--sp-2); align-items: center; }
 
 /* ===== Report day ===== */
 .daypick { display: flex; gap: 8px; align-items: center; }
 .daypick input { max-width: 220px; }
+.more { margin-top: var(--sp-4); }
+.more > summary { padding: 2px 0; }
+.more[open] > summary { margin-bottom: var(--sp-2); }
+.more-sum { font-weight: 400; font-size: .8125rem; margin-left: 4px; }
 .run-row { display: flex; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-4); }
 
 /* ===== Input files table ===== */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; }
 table { border-collapse: collapse; width: 100%; font-size: .85rem; }
 th, td { text-align: left; padding: 9px var(--sp-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
-th { background: var(--surface-2); font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; position: sticky; top: 0; }
+th { background: var(--surface-2); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; position: sticky; top: 0; }
 tr:last-child td { border-bottom: 0; }
 td.nowrap, th.nowrap { white-space: nowrap; }
 tr.disabled td { color: var(--muted); }
@@ -323,7 +306,7 @@ td.mis { color: var(--bad); font-weight: 700; }
 .tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); display: inline-block; margin-left: 4px; vertical-align: 2px; }
 .tab-dot.warn { background: var(--warn); }
 .recent { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-3); }
-.day-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 2px; display: grid; justify-items: center; gap: 1px; cursor: pointer; font-size: .72rem; color: var(--muted); min-width: 0; }
+.day-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 2px; display: grid; justify-items: center; gap: 1px; cursor: pointer; font-size: .75rem; color: var(--muted); min-width: 0; }
 .day-chip strong { font-size: 1rem; color: var(--text); line-height: 1.2; }
 .day-chip:hover:not(:disabled) { background: var(--surface-2); }
 .day-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--info-bg); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -364,7 +347,7 @@ td.mis { color: var(--bad); font-weight: 700; }
 
 /* ===== Run steps ===== */
 .phases { list-style: none; margin: 16px 0 4px; padding: 0; display: flex; overflow-x: auto; }
-.ph { flex: 1 1 0; min-width: 58px; display: grid; justify-items: center; align-content: start; gap: 4px; position: relative; font-size: .72rem; color: var(--muted); text-align: center; }
+.ph { flex: 1 1 0; min-width: 58px; display: grid; justify-items: center; align-content: start; gap: 4px; position: relative; font-size: .75rem; color: var(--muted); text-align: center; }
 .ph::before { content: ""; position: absolute; top: 11px; left: -50%; right: 50%; height: 2px; background: var(--line); }
 .ph:first-child::before { display: none; }
 .ph.done::before, .ph.current::before, .ph.failed::before, .ph.skipped::before, .ph.part::before { background: var(--ok); }
@@ -399,6 +382,13 @@ dialog.drawer[open] { animation: slidein .2s ease-out; }
 .legend-row { display: flex; gap: 6px; flex-wrap: wrap; }
 kbd { font-family: var(--mono); font-size: .8rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--surface-2); }
 
+/* ===== Confirm run ===== */
+dialog.confirm { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-6); width: min(460px, calc(100vw - 32px)); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+dialog.confirm::backdrop { background: rgba(10,15,20,.45); }
+dialog.confirm h2 { font-size: 1.125rem; }
+dialog.confirm .fixed { margin-top: var(--sp-4); }
+dialog.confirm .actions { justify-content: flex-end; margin-top: var(--sp-5); }
+
 /* ===== Last run ===== */
 .last-run { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .last-run .body { flex: 1 1 200px; }
@@ -418,9 +408,8 @@ body:not(.show-notes) .tag { display: none; }
   .savebar .btn { padding: 8px 12px; }
 }
 .proto { position: fixed; right: 12px; bottom: 12px; z-index: 40; width: 280px; max-width: calc(100% - 24px); background: #1e293b; color: #e2e8f0; border-radius: 8px; border: 1px solid #334155; box-shadow: var(--shadow-lg); font-size: .78rem; }
-.proto > button { width: 100%; display: flex; justify-content: space-between; align-items: center; border: 0; background: none; color: inherit; padding: 8px 12px; font-weight: 600; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.proto > button { width: 100%; display: flex; justify-content: space-between; align-items: center; border: 0; background: none; color: inherit; padding: 8px 12px; font-weight: 600; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .proto .pb { padding: 0 12px 12px; max-height: min(70vh, 560px); overflow-y: auto; }
-.proto .pb[hidden] { display: none; }
 .proto p { color: #94a3b8; margin-bottom: 8px; }
 .proto ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
 .proto ol button { width: 100%; text-align: left; border: 1px solid #334155; background: #273449; color: #e2e8f0; padding: 5px 8px; border-radius: 4px; cursor: pointer; display: flex; gap: 8px; }
@@ -461,9 +450,7 @@ body.signed-out .appbar, body.signed-out .shell, body.signed-out .proto { displa
 .co-logo { display: flex; align-items: center; min-height: 48px; margin-bottom: var(--sp-6); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--line); }
 .co-logo img { display: block; height: 48px; width: auto; max-width: 100%; }
 .co-name { font-size: 1.05rem; font-weight: 700; letter-spacing: .01em; color: var(--text); }
-:root[data-theme="dark"] .co-logo img { background: #fff; border-radius: 6px; padding: 6px 10px; box-sizing: content-box; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .co-logo img { background: #fff; border-radius: 6px; padding: 6px 10px; box-sizing: content-box; } }
-.login-card .eyebrow { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--sp-2); }
+.login-card .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--sp-2); }
 .demo-note { display: flex; gap: var(--sp-2); align-items: flex-start; font-size: .75rem; color: var(--muted); }
 .demo-note .ic { width: 14px; height: 14px; margin-top: 2px; }
 .forgot { font-size: .8125rem; color: var(--muted); }
@@ -492,10 +479,10 @@ body.signed-out .appbar, body.signed-out .shell, body.signed-out .proto { displa
   .login-main { align-items: start; padding: var(--sp-8) var(--sp-4); }
 }
 /* ===== Shell: sidebar navigation ===== */
-.shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: calc(100vh - 56px); }
+.shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: calc(100vh - 56px); transition: grid-template-columns .2s ease; }
 .shell > main.wrap { width: 100%; padding: var(--sp-5) var(--sp-6) 72px; }
 .sidebar { position: sticky; top: 56px; align-self: start; height: calc(100vh - 56px); background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4) var(--sp-3); overflow-y: auto; z-index: 15; }
-.side-label { font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 var(--sp-3); margin: 0 0 var(--sp-1); }
+.side-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 var(--sp-3); margin: 0 0 var(--sp-1); }
 .sidebar .tabs { flex-direction: column; gap: var(--sp-1); overflow: visible; }
 .sidebar .tabs button { display: flex; align-items: center; gap: var(--sp-3); width: 100%; text-align: left; padding: 10px var(--sp-3); border: 0; border-radius: var(--radius-sm); color: var(--text); font-weight: 500; font-size: .875rem; position: relative; }
 .sidebar .tabs button:hover { background: var(--surface-2); color: var(--text); }
@@ -504,7 +491,7 @@ body.signed-out .appbar, body.signed-out .shell, body.signed-out .proto { displa
 .nav-ic { display: inline-grid; place-items: center; color: var(--muted); }
 .tabs button[aria-selected="true"] .nav-ic { color: var(--accent); }
 .nav-k { display: none; }
-.count { font-size: .7rem; font-weight: 600; background: var(--neutral-bg); color: var(--neutral); padding: 1px 7px; border-radius: 999px; }
+.count { font-size: .75rem; font-weight: 600; background: var(--neutral-bg); color: var(--neutral); padding: 1px 7px; border-radius: 999px; }
 .tabs .count, .tabs .tab-dot { margin-left: auto; }
 .count + .nav-k, .tab-dot + .nav-k { margin-left: 6px; }
 .side-status { margin-top: var(--sp-5); padding: var(--sp-5) var(--sp-3) 0; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: .8rem; }
@@ -516,7 +503,7 @@ body.signed-out .appbar, body.signed-out .shell, body.signed-out .proto { displa
 .ss-run { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--sp-3); display: grid; gap: 6px; background: var(--surface-2); }
 .ss-run strong { font-size: .8rem; }
 .ss-run span { color: var(--muted); font-size: .75rem; }
-.side-foot { margin-top: auto; padding: var(--sp-3) var(--sp-3) 0; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: .72rem; color: var(--muted); }
+.side-foot { margin-top: auto; padding: var(--sp-3) var(--sp-3) 0; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: .75rem; color: var(--muted); }
 .side-link { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 6px 0; color: var(--text); font-size: .8125rem; cursor: pointer; text-align: left; }
 .side-link:hover { color: var(--accent); }
 @media (max-width: 1200px) { .shell > main.wrap { padding-left: var(--sp-5); padding-right: var(--sp-5); } }
@@ -550,7 +537,7 @@ body.signed-out .appbar, body.signed-out .shell, body.signed-out .proto { displa
 .drop-ic .ic { width: 26px; height: 26px; }
 
 /* ===== Reports ===== */
-.rep-bar { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.rep-bar { display: flex; gap: var(--sp-3); align-items: end; flex-wrap: wrap; }
 .rep-bar .field { margin: 0; min-width: 240px; flex: 0 1 340px; }
 .rep-bar .spacer { flex: 1; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--sp-4); }
@@ -601,7 +588,6 @@ tbody tr:hover td { background: var(--surface-2); }
 .sched-body .muted { font-size: .8125rem; margin-top: var(--sp-1); }
 
 /* ===== Collapsible sidebar ===== */
-.shell { transition: grid-template-columns .2s ease; }
 .nav-toggle { margin-right: var(--sp-1); }
 .side-link .nav-t { white-space: nowrap; }
 @media (min-width: 961px) {
@@ -613,7 +599,7 @@ tbody tr:hover td { background: var(--surface-2); }
   body.nav-collapsed .side-link { padding: 10px 0; border-radius: var(--radius-sm); }
   body.nav-collapsed .side-link:hover { background: var(--surface-2); }
   body.nav-collapsed .side-foot { padding-left: 0; padding-right: 0; }
-  body.nav-collapsed .tabs .count { position: absolute; top: 2px; right: 4px; margin: 0; font-size: .62rem; padding: 0 5px; line-height: 1.5; background: var(--accent); color: var(--accent-text); }
+  body.nav-collapsed .tabs .count { position: absolute; top: 2px; right: 4px; margin: 0; font-size: .75rem; padding: 0 5px; line-height: 1.5; background: var(--accent); color: var(--accent-text); }
   body.nav-collapsed .tabs .tab-dot { position: absolute; top: 6px; right: 12px; margin: 0; }
   body.nav-collapsed .sidebar .nav-ic .ic { width: 20px; height: 20px; }
 }
@@ -621,7 +607,6 @@ tbody tr:hover td { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
 
 /* ===== Filters, page actions ===== */
-.page-head { align-items: center; }
 .page-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .btn .nav-ic { color: inherit; }
 .btn .nav-ic .ic { width: 16px; height: 16px; }
@@ -636,7 +621,6 @@ tbody tr:hover td { background: var(--surface-2); }
 .filter-sum { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; font-size: .8125rem; color: var(--muted); }
 .filter-sum strong { color: var(--text); }
 .mode-seg button { padding: 9px 14px; }
-.rep-bar { gap: var(--sp-3); }
 @media (max-width: 640px) {
   .filter-bar .field, .filter-bar .grow { flex: 1 1 140px; }
   .filter-bar input[type="date"], .filter-bar select { width: 100%; min-width: 0; }
@@ -702,7 +686,7 @@ tbody tr:hover td { background: var(--surface-2); }
             <button type="button" id="pwToggle" aria-label="Show password" aria-pressed="false"></button></span></label>
         <div class="login-row">
           <label class="check"><input type="checkbox" id="loginKeep"><span>Keep me signed in</span></label>
-          <span class="forgot" title="Contact your site administrator to reset your password">Forgot password?</span>
+          <span class="forgot">Forgot your password? Ask your site administrator.</span>
         </div>
         <button type="submit" class="btn primary" id="loginBtn">Sign in</button>
         <p class="demo-note" id="demoNote"></p>
@@ -730,7 +714,6 @@ tbody tr:hover td { background: var(--surface-2); }
       <div class="appbar-tools">
         <span class="conn" id="conn">Connected</span>
         <button class="icon-btn" id="helpBtn" type="button" aria-label="Help and keyboard shortcuts" title="Help (?)" aria-haspopup="dialog"></button>
-        <button class="icon-btn" id="themeBtn" hidden type="button" aria-label="Switch between light and dark theme" title="Switch theme"></button>
         <span class="tsep" aria-hidden="true"></span>
         <div class="user"><span class="avatar" id="avatar" aria-hidden="true"></span><span class="uname" id="uname"></span>
           <button class="icon-btn" id="signOut" type="button" aria-label="Sign out" title="Sign out"></button></div>
@@ -742,11 +725,13 @@ tbody tr:hover td { background: var(--surface-2); }
 <div class="shell">
 <aside class="sidebar" id="sidebar" aria-label="Navigation">
   <p class="side-label">Workspace</p>
-  <nav class="tabs" role="tablist" aria-label="Sections" aria-orientation="vertical">
+  <nav aria-label="Main">
+  <div class="tabs" role="tablist" aria-label="Sections" aria-orientation="vertical">
     <button role="tab" type="button" id="tab-run" aria-controls="panel-run" aria-selected="true" title="Run reports"><span class="nav-ic" data-ic="play"></span><span class="nav-t">Run reports</span><kbd class="nav-k">1</kbd></button>
     <button role="tab" type="button" id="tab-setup" aria-controls="panel-setup" aria-selected="false" tabindex="-1" title="Setup"><span class="nav-ic" data-ic="gear"></span><span class="nav-t">Setup</span><span class="tab-dot" id="setupDot" hidden></span><kbd class="nav-k">2</kbd></button>
     <button role="tab" type="button" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1" title="Reports"><span class="nav-ic" data-ic="file"></span><span class="nav-t">Reports</span><span class="count" id="cntReports" hidden></span><kbd class="nav-k">3</kbd></button>
     <button role="tab" type="button" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1" title="History"><span class="nav-ic" data-ic="clock"></span><span class="nav-t">History</span><span class="count" id="cntHistory"></span><kbd class="nav-k">4</kbd></button>
+  </div>
   </nav>
   <div class="side-status" id="sideStatus"></div>
   <div class="side-foot">
@@ -762,7 +747,7 @@ tbody tr:hover td { background: var(--surface-2); }
   <!-- ================= RUN ================= -->
   <section id="panel-run" class="panel active" role="tabpanel" aria-labelledby="tab-run" tabindex="0">
     <div class="page-head"><div><h1>Run reports</h1><p>Make the PDF reports for one report day from Eurotherm Reviewer.</p></div></div>
-    <div id="hero" class="hero" aria-live="polite"></div>
+    <div id="hero" class="hero"></div>
 
     <div class="cols">
       <div class="col">
@@ -777,6 +762,20 @@ tbody tr:hover td { background: var(--surface-2); }
           </div>
           <div class="recent" id="recent" role="group" aria-label="Last 7 report days"></div>
           <p class="summary num" id="daySummary"></p>
+          <!-- Run sits right under the day, so it is visible without scrolling -->
+          <div class="run-row">
+            <button type="button" class="btn primary big" id="runBtn"></button>
+            <button type="button" class="btn secondary big" id="stopBtn" hidden></button>
+          </div>
+          <p class="why" id="runWhy"></p>
+          <p class="message" id="runMsg" role="alert"></p>
+          <div class="notice warn" id="lockNotice" hidden></div>
+          <div class="notice info" id="otherNotice" hidden></div>
+          <div class="notice warn" id="dirtyNotice" hidden></div>
+          <p class="avail" id="avail" hidden></p>
+          <div id="missing"></div>
+          <details class="more" id="moreOpts">
+          <summary>More options <span class="muted more-sum" id="moreSum"></span></summary>
           <div class="time-box">
             <label class="check">
               <input type="checkbox" id="customTime">
@@ -794,8 +793,6 @@ tbody tr:hover td { background: var(--surface-2); }
               <button type="button" class="btn link" id="timeReset" style="margin-top:6px">Back to 23:58 → 23:58</button>
             </div>
           </div>
-          <p class="avail" id="avail" hidden></p>
-          <div id="missing"></div>
           <p class="opt-head">Run options</p>
           <label class="check">
             <input type="checkbox" id="showBrowser" data-set="showBrowser">
@@ -807,15 +804,7 @@ tbody tr:hover td { background: var(--surface-2); }
             <span><span class="t">Notify me when it finishes</span>
               <span class="d">A desktop notification, so you can work in other windows while it runs.</span></span>
           </label>
-          <div class="run-row">
-            <button type="button" class="btn primary big" id="runBtn"></button>
-            <button type="button" class="btn secondary big" id="stopBtn" hidden></button>
-          </div>
-          <p class="why" id="runWhy"></p>
-          <p class="message" id="runMsg" role="alert"></p>
-          <div class="notice warn" id="lockNotice" hidden></div>
-          <div class="notice info" id="otherNotice" hidden></div>
-          <div class="notice warn" id="dirtyNotice" hidden></div>
+          </details>
         </section>
 
         <!-- Setup summary (edit on the Setup tab) -->
@@ -1075,7 +1064,7 @@ tbody tr:hover td { background: var(--surface-2); }
     <section>
       <h3>Keyboard shortcuts</h3>
       <dl class="keys">
-        <dt><kbd>R</kbd></dt><dd>Run the chosen day</dd>
+        <dt><kbd>Shift</kbd>+<kbd>R</kbd></dt><dd>Run the chosen day (on the Run tab)</dd>
         <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Run, Setup, Reports, History</dd>
         <dt><kbd>?</kbd></dt><dd>Open this help</dd>
         <dt><kbd>[</kbd></dt><dd>Open or close the menu</dd>
@@ -1091,6 +1080,17 @@ tbody tr:hover td { background: var(--surface-2); }
       </ul>
     </section>
   </div>
+</dialog>
+<dialog id="confirmRun" class="confirm" aria-labelledby="crTitle">
+  <form method="dialog">
+    <h2 id="crTitle">Start the run?</h2>
+    <dl class="fixed" id="crBody"></dl>
+    <p class="hint" id="crNote"></p>
+    <div class="actions">
+      <button type="submit" value="cancel" class="btn secondary">Cancel</button>
+      <button type="submit" value="start" class="btn primary" id="crStart" autofocus></button>
+    </div>
+  </form>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr-only" id="live" aria-live="polite"></div>
@@ -1179,14 +1179,23 @@ const FOLDER = { graph: 'channel', pen: 'pen', message: 'message' };
 const TYPE_KEYS = ['graph', 'pen', 'message'];
 function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 const rnd = s => hash(s) / 4294967296;
-const dateValue = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-function addDays(date, n) { const [y, m, d] = date.split('-').map(Number); return dateValue(new Date(y, m - 1, d + n)); }
+// All report dates and times are IST (UTC+05:30, no daylight saving), whatever time zone this PC uses.
+const IST_MS = 330 * 60000;
+const istShift = d => new Date(d.getTime() + IST_MS);          // read the result with getUTC* only
+const dateValue = d => { const x = istShift(d); return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`; };
+const istTime = d => { const x = istShift(d); return `${pad(x.getUTCHours())}:${pad(x.getUTCMinutes())}`; };
+const istMins = d => { const x = istShift(d); return x.getUTCHours() * 60 + x.getUTCMinutes(); };
+function addDays(date, n) { const [y, m, d] = date.split('-').map(Number); const x = new Date(Date.UTC(y, m - 1, d + n)); return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`; }
 function showStamp(stamp) { const [d, t] = stamp.split('T'); const [y, m, day] = d.split('-'); return `${day}/${m}/${y}${t ? ' ' + t : ''}`; }
 const showDate = date => showStamp(date).trim();
 const activeTime = () => (S.time.custom && S.time.start && S.time.end) ? S.time : DEFAULT_TIME;
 function reportDay(date, t = activeTime()) { if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null; return { start: `${addDays(date, -1)}T${t.start}`, end: `${date}T${t.end}` }; }
 const dayEnded = (date, t = activeTime()) => new Date(`${date}T${t.end}:00+05:30`) <= MOCK_NOW;
 function windowMins(t = activeTime()) { const m = x => { const [h, mm] = x.split(':').map(Number); return h * 60 + mm; }; return 1440 - m(t.start) + m(t.end); }
+// A custom window runs from "From" on the previous day to "To" on the report day, so it can be 1 min to almost 48 h.
+const MIN_WINDOW = 60, LONG_WINDOW = 1440;
+const windowTooShort = () => S.time.custom && S.time.start && S.time.end && windowMins(S.time) < MIN_WINDOW;
+const windowLong = () => S.time.custom && S.time.start && S.time.end && windowMins(S.time) > LONG_WINDOW;
 function elapsed(sec) { const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h ? `${h}h ${pad(m)}m` : `${m}m ${pad(s)}s`; }
 function duration(min) { const h = Math.floor(min / 60), m = min % 60; return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ') || 'under 1 min'; }
 const size = b => b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
@@ -1260,7 +1269,7 @@ const S = {
 function units(sel = S.settings) {
   const chosen = CHANNELS.filter(c => sel.channels.includes(c.name));
   if (!chosen.length) return [];
-  if (!sel.split) return [{ n: 1, label: 'All selected channels', file: `01_${RECORD}`, channels: chosen.map(c => c.name) }];
+  if (!sel.split) return [{ n: 1, label: 'All selected channels', file: `01_${safeName(RECORD)}`, channels: chosen.map(c => c.name) }];
   const out = [], done = new Set();
   for (const c of chosen) {
     if (c.group === 'ROOM' && sel.combineRooms) {
@@ -1270,8 +1279,11 @@ function units(sel = S.settings) {
     }
     out.push({ label: c.name, channels: [c.name] });
   }
-  return out.map((u, i) => ({ ...u, n: i + 1, file: `${pad(i + 1)}_${u.label.replace(/\s+/g, '_')}` }));
+  return out.map((u, i) => ({ ...u, n: i + 1, file: `${pad(i + 1)}_${safeName(u.label)}` }));
 }
+// Channel names come from the workflow file; make them valid Windows file names (no \ / : * ? " < > |, control
+// characters, or trailing dots and spaces). The server should apply the same rule.
+const safeName = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/\s+/g, '_').replace(/[-_]*-[-_]*/g, '-').replace(/[. _-]+$/, '') || 'channel';
 const selectedTypes = (sel = S.settings) => TYPE_KEYS.filter(k => sel.types[k]);
 const perDay = (sel = S.settings) => units(sel).length * selectedTypes(sel).length;
 
@@ -1451,6 +1463,7 @@ function requirements() {
   let dayReq;
   if (!day) dayReq = { level: 'fail', detail: 'Choose a report date' };
   else if (S.time.custom && (!S.time.start || !S.time.end)) dayReq = { level: 'fail', detail: 'Enter both times of the custom window, or turn it off' };
+  else if (windowTooShort()) dayReq = { level: 'fail', detail: `The custom window is only ${duration(windowMins(S.time))}; it must be at least 1 h` };
   else if (!dayEnded(S.date)) dayReq = { level: 'fail', detail: `Ends at ${activeTime().end} IST on ${showDate(S.date)}; it has not finished yet` };
   else if (day.start < S.dataRange.start || day.end > S.dataRange.end) dayReq = { level: 'warn', detail: 'Not fully inside Reviewer\'s data range; the run will stop with "no data"' };
   else dayReq = { level: 'ok', detail: `${showStamp(day.start)} → ${showStamp(day.end)} IST${S.time.custom ? ' (custom)' : ''} · inside Reviewer's data` };
@@ -1465,15 +1478,40 @@ function requirements() {
 }
 
 /* ===================================== Rendering ===================================== */
-function render() {
-  const fid = document.activeElement && document.activeElement.id;
-  const st = apiStatus();
-  renderHeader(st); renderHero(st); renderDay(st); renderInput(st); renderChannels(st); renderSettings(st);
-  renderResult(st); renderProgress(st); renderReq(); renderReports(); renderHistory(); renderProto();
-  renderRecent(st); renderSetupSum(st); renderLastRun(st); renderSetupNav(st); renderSchedCard(); docTitle(st);
-  if (fid && document.activeElement !== document.getElementById(fid)) { const el = document.getElementById(fid); if (el && !el.disabled) el.focus({ preventScroll: true }); }
-  announce(st);
+// Runs fn, then puts focus and the text cursor back if fn replaced the focused element (innerHTML redraws do).
+function keepFocus(fn) {
+  const a = document.activeElement, fid = a && a.id;
+  let sel = null; try { if (a && a.selectionStart != null) sel = [a.selectionStart, a.selectionEnd]; } catch (_) {}
+  fn();
+  const el = fid && document.getElementById(fid);
+  if (!el || el === a || el.disabled) return;
+  el.focus({ preventScroll: true });
+  if (sel) try { el.setSelectionRange(...sel); } catch (_) {}
 }
+// Messages with role="alert" or "status" are read out whenever their text is written, even unchanged; write only changes.
+function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+const setupDirty = () => JSON.stringify(S.settings) !== JSON.stringify(S.saved);
+// Requirements are needed by several panels; work them out once per redraw.
+let reqCache = null;
+const reqs = () => reqCache || requirements();
+// Only the visible tab is redrawn; selectTab() redraws a tab when it is opened.
+function render() {
+  keepFocus(() => {
+    const st = apiStatus();
+    reqCache = requirements();
+    try {
+      renderHeader(st); renderSetupNav(st); renderProto(); docTitle(st);
+      if (S.tab === 'run') { renderHero(st); renderDay(st); renderResult(st); renderProgress(st); renderReq(); renderRecent(st); renderSetupSum(st); renderLastRun(st); renderSchedCard(); }
+      else if (S.tab === 'setup') { renderInput(st); renderChannels(st); renderSettings(st); }
+      else if (S.tab === 'reports') renderReports();
+      else if (S.tab === 'history') renderHistory();
+      announce(st);
+    } finally { reqCache = null; }
+  });
+}
+// For typing in text boxes: state changes at once, the page is redrawn when typing pauses.
+let renderT;
+function renderSoon() { clearTimeout(renderT); renderT = setTimeout(render, 150); }
 let lastAnnounce = '';
 function announce(st) {
   const key = !S.conn ? 'offline' : st.outcome || (st.lock === 'active' ? 'other' : 'idle');
@@ -1487,15 +1525,13 @@ const isLocked = st => !S.conn || st.running || st.lock === 'active';
 
 function renderHeader(st) {
   $('#logo').innerHTML = ic('logo');
-  $('#sub').textContent = `${RECORD} · ${st.channels} of ${CHANNELS.length} channels · ${st.reportsPerDay} PDFs per day · times in IST (${st.offset})`;
+  setText($('#sub'), `${RECORD} · times in IST`);   // channel and PDF counts are in the footer and the setup summary
   const c = $('#conn'); c.textContent = S.conn ? 'Connected' : 'Server not reachable'; c.classList.toggle('off', !S.conn);
-  const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-  $('#themeBtn').innerHTML = ic(dark ? 'sun' : 'moon');
   $('#helpBtn').innerHTML = ic('help'); $('#signOut').innerHTML = ic('logout');
   renderSidebar(st);
   if (S.user) { $('#avatar').textContent = S.user.split(/[.\s_-]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || 'U'; $('#uname').innerHTML = `${esc(S.user)}<small>Operator</small>`; }
   const off = $('#offline'); off.hidden = S.conn; off.innerHTML = `${ic('offline')}<span>${esc(CONNECTION_ERROR)} Retrying every 3 seconds…</span>`;
-  $('#foot').innerHTML = `<span>Report Runner 1.0.0 <i class="sep">|</i> ${esc(RECORD)} <i class="sep">|</i> Imports into Reviewer blocked</span>
+  $('#foot').innerHTML = `<span>Report Runner 1.0.0 <i class="sep">|</i> ${esc(RECORD)} <i class="sep">|</i> ${st.channels} of ${CHANNELS.length} channels · ${st.reportsPerDay} PDFs per day <i class="sep">|</i> Imports into Reviewer blocked</span>
     <span><i class="dot-ok" style="background:${S.conn ? 'var(--ok)' : 'var(--bad)'}"></i>Server 127.0.0.1:8780 <i class="sep">|</i> Reviewer ${esc(S.settings.reviewerUrl.trim() || '—')} <i class="sep">|</i> IST (UTC+05:30)</span>`;
 }
 
@@ -1526,9 +1562,13 @@ function renderHero(st) {
     else { tone = 'bad'; icon = 'x'; title = 'Failed'; text = friendly(st.error || '', st.dataRange); }
   }
   else {
-    const fails = requirements().filter(r => r.level === 'fail');
+    const fails = reqs().filter(r => r.level === 'fail');
     if (fails.length) { tone = 'warn'; icon = 'alert'; title = 'Not ready to run'; text = `Fix: ${fails.map(f => f.label).join(', ')}.`; }
-    else { tone = 'ok'; icon = 'ready'; title = 'Ready'; text = day ? `Report day ${showStamp(day.start)} → ${showStamp(day.end)} IST · ${perDay()} PDFs, about ${Math.max(1, Math.round(perDay() * 10 / 60))} min` : 'Choose a report date.'; }
+    else {
+      tone = 'ok'; icon = 'ready'; title = 'Ready'; text = day ? `Report day ${showStamp(day.start)} → ${showStamp(day.end)} IST · ${perDay()} PDFs, about ${estMins()} min` : 'Choose a report date.';
+      const n = reqs().length;
+      meta = `<button type="button" class="btn link" data-act="toggle-req" aria-expanded="${!!S.reqOpen}">${S.reqOpen ? 'Hide checks' : `All ${n} checks passed`}</button>`;
+    }
   }
   h.className = `hero tone-${tone}`;
   h.innerHTML = `<div class="hero-ic">${ic(icon, 'ic-lg' + (icon === 'spinner' ? ' spin' : ''))}</div>
@@ -1553,7 +1593,10 @@ function renderDay(st) {
   $('#timeFields').hidden = !S.time.custom;
   for (const [id, k] of [['#timeStart', 'start'], ['#timeEnd', 'end']]) { const el = $(id); if (document.activeElement !== el) el.value = S.time[k]; el.disabled = off || running; el.setAttribute('aria-invalid', String(S.time.custom && !S.time[k])); }
   $('#timeReset').disabled = off || running;
-  $('#timeHint').textContent = !S.time.start || !S.time.end ? 'Enter both times.' : `Window: ${duration(windowMins(S.time))}${windowMins(S.time) !== 1440 ? ' (not a standard 24 h day)' : ''}. Statistics and file names use this window.`;
+  $('#timeHint').textContent = !S.time.start || !S.time.end ? 'Enter both times.'
+    : windowTooShort() ? `Window: ${duration(windowMins(S.time))}. It must be at least 1 h. "From" is on the previous day, so 23:59 → 00:30 is only 31 min.`
+    : `Window: ${duration(windowMins(S.time))}${windowLong() ? ' (longer than 24 h: the statistics cover more than one day)' : windowMins(S.time) !== 1440 ? ' (not a standard 24 h day)' : ''}. Statistics and file names use this window.`;
+  $('#timeHint').classList.toggle('c-warn', !!(windowTooShort() || windowLong()));
   const av = $('#avail'), dr = st.dataRange;
   if (dr && S.conn) {
     const outside = !!day && (day.start < dr.start || day.end > dr.end);
@@ -1562,9 +1605,13 @@ function renderDay(st) {
   } else av.hidden = true;
   const sb = $('#showBrowser'); sb.checked = S.settings.showBrowser; sb.disabled = off || running;
   $('#browserHint').hidden = !S.settings.showBrowser;
+  // "More options" is collapsed, so its summary line says what is set inside it.
+  const more = $('#moreOpts');
+  if (S.time.custom && !more.open) more.open = true;
+  setText($('#moreSum'), `· ${S.time.custom ? `custom window ${T.start} → ${T.end}` : 'standard 24 h window'} · browser ${S.settings.showBrowser ? 'shown' : 'hidden'} · notify ${S.notify ? 'on' : 'off'}`);
 
   const run = $('#runBtn'), stop = $('#stopBtn');
-  const fails = requirements().filter(r => r.level === 'fail');
+  const fails = reqs().filter(r => r.level === 'fail');
   const sameDayResume = S.live && !st.running && st.outcome && st.outcome !== 'Completed' && S.live.run.date === S.date && (st.outcome === 'Stopped' || resumable(st.error));
   const sameDayDone = S.live && !st.running && st.outcome === 'Completed' && S.live.run.date === S.date;
   run.innerHTML = `${ic('play')}<span>${sameDayResume ? 'Continue run' : sameDayDone ? 'Run again' : 'Run'}</span>`;
@@ -1577,9 +1624,9 @@ function renderDay(st) {
   if (running) why = 'The current report finishes first; finished reports are kept.';
   else if (off) why = 'Run is disabled: the Report Runner server is not reachable.';
   else if (fails.length) why = `Run is disabled: ${fails.map(f => f.detail.replace(/\.$/, '')).join('; ')}.`;
-  else why = `${perDay()} PDFs · about ${Math.max(1, Math.round(perDay() * 10 / 60))} min${sameDayResume ? ' · finished reports are reused' : ''}`;
+  else why = `${perDay()} PDFs · about ${estMins()} min${sameDayResume ? ' · finished reports are reused' : ''}`;
   $('#runWhy').textContent = why;
-  $('#runMsg').textContent = S.runMsg;
+  setText($('#runMsg'), S.runMsg);
   const ln = $('#lockNotice');
   ln.hidden = !(S.conn && !running && st.lock === 'stale');
   ln.innerHTML = `${ic('lock')}<div class="body"><p>${esc(STALE_LOCK)}</p><button type="button" class="btn secondary" data-act="clear-lock">Clear lock</button></div>`;
@@ -1611,8 +1658,8 @@ function renderInput(st) {
   const ru = $('#reviewerUrl'); if (document.activeElement !== ru) ru.value = s.reviewerUrl; ru.disabled = locked;
   const urlOk = validUrl(s.reviewerUrl); ru.setAttribute('aria-invalid', String(!urlOk));
   $('#testUrl').disabled = locked || !urlOk;
-  $('#urlMsg').textContent = urlOk ? '' : 'Enter a full address starting with https:// or http://, e.g. https://localhost';
-  $('#urlNote').textContent = urlOk ? S.urlNote : '';
+  setText($('#urlMsg'), urlOk ? '' : 'Enter a full address starting with https:// or http://, e.g. https://localhost');
+  setText($('#urlNote'), urlOk ? S.urlNote : '');
   $('#inputHint').textContent = `Must be inside ${WORKSPACE}. Subfolders are searched too. Files must already be in Reviewer: this page does not import files.`;
   const i = S.input, box = $('#fileList');
   if (!i) { box.innerHTML = `<p class="hint">${ic('info')} Not checked yet. Press Check folder.</p>`; }
@@ -1634,10 +1681,10 @@ function renderInput(st) {
       ${i.selected.length && !i.error ? `<div class="file-sel"><p class="summary" style="margin-top:0">${ic('check', 'c-ok')}<span>Uses ${i.selected.length} file${i.selected.length > 1 ? 's' : ''}:</span></p>${i.selected.map(x => `<span class="path" style="margin:0">${esc(x)}</span>`).join('')}</div>` : ''}`;
     const all = $('#uhhAll'); if (all) all.indeterminate = nUse > 0 && nUse < usable.length;
   }
-  $('#inputMsg').textContent = i && i.error ? i.error : '';
+  setText($('#inputMsg'), i && i.error ? i.error : '');
   const o = $('#outputFolder'); if (document.activeElement !== o) o.value = s.outputFolder; o.disabled = locked;
   $('#outputHint').innerHTML = `Reports go to <span class="mono">${esc(s.outputFolder)}\\${RECORD}\\&lt;run id&gt;\\</span> in channel, pen, message and statistics folders.`;
-  $('#outputMsg').textContent = inside(s.outputFolder) ? '' : `The output folder must be inside ${WORKSPACE}.`;
+  setText($('#outputMsg'), inside(s.outputFolder) ? '' : `The output folder must be inside ${WORKSPACE}.`);
   const okIn = i && !i.error && urlOk, okOut = inside(s.outputFolder);
   $('#ioPill').className = `pill badge ${okIn && okOut ? 'b-ok' : 'b-bad'}`;
   $('#ioPill').innerHTML = okIn && okOut ? `${ic('check')}Ready` : `${ic('alert')}Needs attention`;
@@ -1688,7 +1735,6 @@ function renderChannels(st) {
 
 function renderSettings(st) {
   const locked = isLocked(st), s = S.settings;
-  $$('#setTitle').length;
   $$('.setup [data-set], #showBrowser').forEach(el => {
     const v = getPath(s, el.dataset.set);
     if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el) el.value = v;
@@ -1705,7 +1751,7 @@ function renderSettings(st) {
   $('#saveSettings').disabled = locked || !dirty; $('#resetSettings').disabled = locked || !dirty;
   $('#setPill').className = `pill badge ${dirty ? 'b-warn' : 'b-neutral'}`;
   $('#setPill').innerHTML = dirty ? `${ic('alert')}Unsaved changes` : 'Saved';
-  $('#setNote').textContent = S.setNote;
+  setText($('#setNote'), S.setNote);
   renderSchedule(locked);
 }
 function getPath(o, p) { return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
@@ -1743,7 +1789,7 @@ function renderResult(st) {
   }
   box.className = `card result tone-${tone}`;
   box.innerHTML = `<h2>${title}</h2><p class="muted" style="margin-top:4px">${showStamp(st.start)} → ${showStamp(st.end)} IST · ${esc(RECORD)}</p>
-    <ul>${items.map(([c, i, t]) => `<li class="${c}">${ic(i)}<span>${c === 'bad' ? t : t}</span></li>`).join('')}</ul>
+    <ul>${items.map(([c, i, t]) => `<li class="${c}">${ic(i)}<span>${t}</span></li>`).join('')}</ul>
     ${extra}${folderBtns ? `<div class="actions">${folderBtns}</div>${pathLine}` : ''}`;
 }
 
@@ -1782,6 +1828,8 @@ function renderProgress(st) {
   const phIc = { done: ic('check'), failed: ic('x'), current: ic('spinner', 'spin'), skipped: ic('minus'), part: ic('pause'), wait: '' };
   const phTxt = { done: 'done', failed: 'failed', current: 'in progress', skipped: 'skipped', part: 'partly done', wait: 'not started' };
   const lic = c => c === 'bad' ? ic('x') : c === 'warn' ? ic('alert') : c === 'ok' ? ic('check') : '';
+  // Follow new log lines only if the reader is already at the bottom; otherwise keep their place.
+  const old = $('#logList'), follow = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 24, oldTop = old ? old.scrollTop : 0;
   box.innerHTML = `<div class="card-head"><h2 id="progTitle">Progress</h2><span class="badge ${badge[0]}">${ic(badge[1], st.outcome === 'Running' ? 'spin' : '')}${st.outcome}</span></div>
     <div class="bar ${barTone}" role="progressbar" aria-label="Reports finished" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><div class="bar-fill" style="width:${p.pct}%"></div></div>
     <p class="counts num">${esc(p.counts)}</p>
@@ -1800,7 +1848,7 @@ function renderProgress(st) {
     <ul class="log" id="logList" aria-label="Activity log">${log.length ? log.map(l => { const c = cls(l); return `<li class="${c}">${lic(c)}<span>${esc(l)}</span></li>`; }).join('') : '<li>No warnings or failures.</li>'}</ul>
     <label class="check" style="font-size:.85rem"><input type="checkbox" id="showAll" ${S.showAllLog ? 'checked' : ''}><span>Show the whole log, not only the last 12 lines <span class="tag">needs backend</span></span></label>
     ${st.folder && st.reportsDone && st.running ? `<p class="path">${esc(st.folder)}</p>` : ''}`;
-  const ll = $('#logList'); if (ll) ll.scrollTop = ll.scrollHeight;
+  const ll = $('#logList'); if (ll) ll.scrollTop = follow ? ll.scrollHeight : oldTop;
 }
 
 const FIX = { reviewer: ['goto', 'io', 'Change URL'], input: ['goto', 'io', 'Choose input'], output: ['goto', 'io', 'Change folder'], channels: ['goto', 'ch', 'Select channels'], types: ['goto', 'set', 'Choose types'], day: ['focus-date', '', 'Change date'] };
@@ -1874,12 +1922,15 @@ function notifyDone(st) {
 }
 
 function renderReq() {
-  const list = requirements(), ok = list.filter(r => r.level === 'ok').length;
+  const list = reqs(), ok = list.filter(r => r.level === 'ok').length;
   const problems = list.filter(r => r.level !== 'ok');
   const fails = list.filter(r => r.level === 'fail').length;
   const icn = { ok: 'check', warn: 'alert', fail: 'x', na: 'circle' };
   // Collapsed when everything is ready: one line instead of ten. Problems are always shown.
   const open = S.reqOpen ?? false;
+  // When every check passes the top banner already says "Ready"; the card appears only for problems or on request.
+  const card = $('#reqCard'); card.hidden = !problems.length && !open;
+  if (card.hidden) return;
   const shown = open ? list : problems;
   const fix = r => {
     if (r.id === 'lock' && apiStatus().lock === 'stale') return `<button type="button" class="btn link fix" data-act="clear-lock">Clear lock</button>`;
@@ -1929,8 +1980,16 @@ function renderSetupSum(st) {
   const rooms = s.split && s.combineRooms ? u.filter(x => x.channels.length === 2).length : 0;
   const inOk = !st.inputProblem, outOk = inside(s.outputFolder);
   const row = (ok, label, html, goto) => `<div class="sum-row"><span class="${ok === true ? 'c-ok' : ok === false ? 'c-bad' : 'c-muted'}">${ic(ok === true ? 'check' : ok === false ? 'x' : 'circle')}</span><dt>${label}</dt><dd>${html}</dd></div>`;
-  $('#setupSum').innerHTML = `<div class="card-head"><h2 id="sumTitle">Setup for this run</h2>
-      <button type="button" class="btn secondary" data-goto="io" ${!S.conn ? 'disabled' : ''}>Edit setup</button></div>
+  // Collapsed to one line while everything is fine; opens by itself when something needs fixing.
+  const allOk = validUrl(s.reviewerUrl) && inOk && outOk && n > 0 && t.length > 0, open = S.sumOpen || !allOk;
+  const head = `<div class="card-head"><h2 id="sumTitle">Setup for this run</h2><span class="actions" style="margin:0">
+      ${allOk ? `<button type="button" class="btn link" data-act="toggle-sum" aria-expanded="${open}">${open ? 'Hide details' : 'Show details'}</button>` : ''}
+      <button type="button" class="btn secondary" data-goto="io" ${!S.conn ? 'disabled' : ''}>Edit setup</button></span></div>`;
+  if (!open) {
+    $('#setupSum').innerHTML = `${head}<p class="summary" style="margin-top:0">${ic('check', 'c-ok')}<span>${n} channel${n === 1 ? '' : 's'} · ${t.map(k => NAME[k].replace(' log', '')).join(', ')} · ${perDay()} PDFs · ${s.inputFiles.length} input file${s.inputFiles.length === 1 ? '' : 's'}</span></p>`;
+    return;
+  }
+  $('#setupSum').innerHTML = `${head}
     <dl class="sum-list">
       ${row(validUrl(s.reviewerUrl), 'Reviewer', validUrl(s.reviewerUrl) ? `<span class="mono">${esc(s.reviewerUrl.trim())}</span>` : 'Enter a valid URL')}
       ${row(inOk, 'Input', inOk ? (s.inputFiles.length === 1 ? `<span class="mono">${esc(s.inputFiles[0])}</span> · in Reviewer` : `${s.inputFiles.length} files · all in Reviewer<br>${s.inputFiles.map(n => `<span class="mono">${esc(n)}</span>`).join('<br>')}`) : esc(st.inputProblem || ''))}
@@ -2011,12 +2070,8 @@ function reportRows(c) {
 function exportCsv() {
   const c = S.view || S.live; if (!c) return;
   const rows = reportRows(c);
-  const q = v => `"${String(v).replace(/"/g, '""')}"`;
-  const csv = ['#,Type,Channels,File,Pages,Size (bytes),Saved,Status'].concat(rows.map(x => [pad(x.unit.n), NAME[x.type], x.unit.channels.join(' + '), x.name, x.pages, x.size, x.time, x.status].map(q).join(','))).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = `${RECORD}_${c.run.date}_reports.csv`; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveCsv(['#', 'Type', 'Channels', 'File', 'Pages', 'Size (bytes)', 'Saved', 'Status'],
+    rows.map(x => [pad(x.unit.n), NAME[x.type], x.unit.channels.join(' + '), x.name, x.pages, x.size, x.time, x.status]), `${RECORD}_${c.run.date}_reports.csv`);
   toast(`Exported ${rows.length} rows to CSV`);
 }
 function renderReports() {
@@ -2085,6 +2140,14 @@ function renderReports() {
 const HIST_OUT = { all: 'All outcomes', completed: 'Completed', check: 'Completed with statistics warning', stopped: 'Stopped', failed: 'Failed' };
 const histKey = h => h.outcome === 'Failed' ? 'failed' : h.outcome === 'Stopped' ? 'stopped' : h.note === 'mismatch' ? 'check' : 'completed';
 const histPdfs = h => h.outcome === 'Completed' ? (h.note === 'skipped' ? [52, 52] : [78, 78]) : h.outcome === 'Stopped' ? [40, 78] : h.note === 'Timeout' ? [47, 78] : [0, 78];
+// Run-time estimate from real runs: seconds per PDF over the completed runs in History. Continued runs reuse
+// files, so they are left out. Falls back to 10 s per PDF when there is no history yet.
+function secPerPdf() {
+  const runs = HISTORY.filter(h => h.outcome === 'Completed' && h.note !== 'resumed');
+  const pdfs = runs.reduce((a, h) => a + histPdfs(h)[0], 0);
+  return pdfs ? runs.reduce((a, h) => a + h.mins * 60, 0) / pdfs : 10;
+}
+function estMins(n = perDay()) { return Math.max(1, Math.round(n * secPerPdf() / 60)); }
 const histStatsText = h => h.outcome !== 'Completed' ? '—' : h.note === 'mismatch' ? '2 of 35 differ' : 'All 35 match';
 const histNotes = h => ({ skipped: 'No messages; message logs skipped', mismatch: 'Statistics warning', resumed: 'Continued; 40 reused', stopped: 'Stopped by operator', RECORDING_INTERRUPTED: 'Recording interrupted', Timeout: 'Reviewer timed out' }[h.note] || '');
 function histBadge(h) {
@@ -2183,7 +2246,7 @@ function renderReportsRange() {
 }
 
 /* ---------- PDF export (built in the browser; no internet or add-ons needed) ---------- */
-const GEN_STAMP = () => `${showDate(dateValue(MOCK_NOW))} ${pad(MOCK_NOW.getHours())}:${pad(MOCK_NOW.getMinutes())}`;
+const GEN_STAMP = () => `${showDate(dateValue(MOCK_NOW))} ${istTime(MOCK_NOW)}`;
 const pdfText = v => String(v ?? '').replace(/→/g, '->').replace(/[·•]/g, '-').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
 const pdfEsc = v => pdfText(v).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 function fitText(v, w, size) { const t = pdfText(v), max = Math.max(2, Math.floor(w / (size * 0.52))); return t.length > max ? t.slice(0, max - 3) + '...' : t; }
@@ -2242,6 +2305,21 @@ function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+// Every CSV: quoted cells, CRLF lines and a UTF-8 BOM so Excel shows °C, → and · correctly.
+function saveCsv(head, rows, name) {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
+  saveFile(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), name);
+}
+// Clipboard: the async API first, then the older copy command (works on file:// and plain http pages).
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); return; } catch (_) {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+  ta.remove();
+  toast(ok ? okMsg : 'Could not copy. Select the text and press Ctrl+C.');
+}
 const HIST_COLS = [{ h: 'Report day', w: .1 }, { h: 'Window (IST)', w: .19 }, { h: 'Outcome', w: .13 }, { h: 'PDFs', w: .07, align: 'r' }, { h: 'Duration', w: .08, align: 'r' }, { h: 'Statistics', w: .12 }, { h: 'Started', w: .13 }, { h: 'Notes', w: .18 }];
 const histRowCells = (h, pdfs = histPdfs(h)) => [showDate(h.date), windowText(h.date), h.outcome === 'Completed' && h.note === 'mismatch' ? 'Completed (check)' : h.outcome, `${pdfs[0]} / ${pdfs[1]}`, `${h.mins} min`, histStatsText(h), h.started, histNotes(h)];
 function exportHistoryPdf() {
@@ -2253,9 +2331,7 @@ function exportHistoryPdf() {
   toast(`Downloaded ${rows.length} runs as PDF`);
 }
 function exportHistoryCsv() {
-  const q = v => `"${String(v).replace(/"/g, '""')}"`;
-  const csv = [HIST_COLS.map(c => c.h).join(',')].concat(histFiltered().map(r => histRowCells(r.h).map(q).join(','))).join('\r\n');
-  saveFile(new Blob(['﻿' + csv], { type: 'text/csv' }), `Run-history_${S.histFilter.from || 'start'}_to_${S.histFilter.to || lastDay()}.csv`);
+  saveCsv(HIST_COLS.map(c => c.h), histFiltered().map(r => histRowCells(r.h)), `Run-history_${S.histFilter.from || 'start'}_to_${S.histFilter.to || lastDay()}.csv`);
   toast('Downloaded the history list as CSV');
 }
 function exportReportsPdf() {
@@ -2290,36 +2366,6 @@ function fillPrintHead() {
 }
 function doPrint() { fillPrintHead(); window.print(); }
 
-function bindFilters() {
-  window.addEventListener('beforeprint', fillPrintHead);
-  document.addEventListener('change', e => {
-    const id = e.target.id, v = e.target.value;
-    if (id === 'histFrom') S.histFilter.from = v; else if (id === 'histTo') S.histFilter.to = v;
-    else if (id === 'histOutcome') S.histFilter.outcome = v;
-    else if (id === 'repFrom') S.repRange.from = v; else if (id === 'repTo') S.repRange.to = v;
-    else return;
-    render();
-  });
-  document.addEventListener('input', e => {
-    if (e.target.id !== 'histQ') return;
-    S.histFilter.q = e.target.value; renderHistory();
-    const q = $('#histQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
-  });
-  document.addEventListener('click', e => {
-    const pr = e.target.closest('[data-preset]');
-    if (pr) { const [p, k] = pr.dataset.preset.split(':'), [a, b] = presetRange(k), f = p === 'hist' ? S.histFilter : S.repRange; f.from = a; f.to = b; render(); return; }
-    const rm = e.target.closest('[data-repmode]'); if (rm) { S.repMode = rm.dataset.repmode; render(); return; }
-    const a = e.target.closest('[data-act]'); if (!a) return;
-    const act = a.dataset.act;
-    if (act === 'hist-clear') { S.histFilter = { from: '', to: '', outcome: 'all', q: '' }; render(); }
-    if (act === 'hist-pdf') exportHistoryPdf();
-    if (act === 'hist-csv') exportHistoryCsv();
-    if (act === 'rep-pdf') exportReportsPdf();
-    if (act === 'print') doPrint();
-    if (act === 'view-live') { S.view = null; S.viewIdx = null; S.repMode = 'day'; render(); }
-  });
-}
-
 /* ---------- Prototype switcher ---------- */
 const STATES = ['Ready (never run)', 'Ready, day outside data range', 'Input: no file chosen', 'Input: a file not in Reviewer', 'Running (live simulation)', 'Stopping', 'Stopped', 'Completed', 'Completed, message log skipped', 'Completed, statistics mismatch', 'Failed: MISSING_DATA', 'Failed: RECORDING_INTERRUPTED', 'Failed: Timeout mid-run', 'Stale lock', 'Another run active', 'Server not reachable'];
 function renderProto() {
@@ -2343,6 +2389,7 @@ function runError() {
   const st = apiStatus();
   if (!reportDay(S.date)) return 'Choose a report date';
   if (S.time.custom && (!S.time.start || !S.time.end)) return 'Enter both times of the custom window, or turn it off.';
+  if (windowTooShort()) return 'The custom time window must be at least 1 hour.';
   if (!dayEnded(S.date)) return `The report day ${showDate(S.date)} has not finished yet. It ends at ${activeTime().end} IST on that date.`;
   if (st.running) return 'A run is already in progress';
   if (st.lock === 'active') return 'Another automation run is active. Wait for it to finish.';
@@ -2375,6 +2422,24 @@ function doRun(opts = {}) {
     return;
   }
   play(); render();
+}
+// Run button and Shift+R: a new run takes about 13 min and drives Chrome, so say what will happen and ask once.
+// Continuing a stopped or interrupted day, and blocked runs (doRun shows why), need no question.
+function askRun() {
+  const st = apiStatus();
+  const resume = S.live && !st.running && st.outcome && st.outcome !== 'Completed' && S.live.run.date === S.date && (st.outcome === 'Stopped' || resumable(st.error));
+  if (runError() || resume) { doRun(); return; }
+  const day = reportDay(S.date), T = activeTime(), types = selectedTypes().map(k => NAME[k]).join(', ');
+  const rows = [
+    ['Report day', `${showDate(S.date)} · ${showStamp(day.start)} → ${showStamp(day.end)} IST${S.time.custom ? ` (custom ${T.start} → ${T.end})` : ''}`],
+    ['Reports', `${perDay()} PDFs · ${types}`],
+    ['Takes', `about ${estMins()} min`],
+    ['Chrome', S.settings.showBrowser ? 'Opens and works by itself; do not click in it' : 'Works in the background, no window'],
+  ];
+  $('#crBody').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  setText($('#crNote'), `You can stop it at any time; the report being made finishes first.${setupDirty() ? ' Your unsaved setup changes are saved for this run.' : ''}`);
+  $('#crStart').innerHTML = `${ic('play')}Start run`;
+  const dlg = $('#confirmRun'); dlg.returnValue = ''; dlg.showModal();
 }
 function doStop() {
   if (!S.live || !S.live.status.running) return;
@@ -2422,26 +2487,115 @@ function applyState(n) {
   render();
 }
 
+/* ---------- Delegated events: one handler per event type for everything drawn with innerHTML ---------- */
+const copyFolder = () => { const c = S.view || S.live, f = c && c.status.folder; if (f) copyText(f, 'Folder path copied'); else toast('There is no output folder for this run yet.'); };
+const ACTIONS = {
+  'clear-lock': doClearLock,
+  'open-folder': () => toast('Opened in Windows Explorer (prototype)'),
+  'copy-path': copyFolder,
+  'run-again': () => { S.date = S.live.run.date; if (S.lock !== 'stale') doRun(); },
+  'goto-reports': () => selectTab('reports'),
+  'view-current': () => { S.view = null; S.viewIdx = null; render(); },
+  'view-live': () => { S.view = null; S.viewIdx = null; S.repMode = 'day'; render(); },
+  'export-csv': exportCsv,
+  'sched-toggle': () => {
+    const on = !S.saved.schedule.enabled;
+    S.saved.schedule.enabled = on; S.settings.schedule.enabled = on; S.schedPaused = !on;
+    toast(on ? `Daily run resumed · next ${nextRunText(S.saved.schedule)}` : 'Daily run paused. Nothing runs until you resume it.'); render();
+  },
+  'open-file': a => toast(`Opened ${a.dataset.file} (prototype)`),
+  'open-stat': a => toast(`Opened ${a.dataset.file} (prototype)`),
+  'diff-only': () => { S.statsDiffOnly = !S.statsDiffOnly; render(); },
+  'toggle-req': () => { S.reqOpen = !S.reqOpen; render(); if (S.reqOpen) $('#reqCard').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+  'toggle-sum': () => { S.sumOpen = !S.sumOpen; render(); },
+  'run-missing': () => startQueue(missingDays()),
+  'copy-log': () => { const c = S.view || S.live; if (c) copyText(c.run.log.join('\n'), `Copied ${c.run.log.length} log lines`); },
+  'focus-date': () => { selectTab('run'); $('#reportDate').focus(); },
+  'hist-clear': () => { S.histFilter = { from: '', to: '', outcome: 'all', q: '' }; render(); },
+  'hist-pdf': exportHistoryPdf,
+  'hist-csv': exportHistoryCsv,
+  'rep-pdf': exportReportsPdf,
+  print: doPrint,
+};
+// data-* attribute → what a click on it does. The first match wins.
+const CLICKS = [
+  ['[data-act]', a => { const f = ACTIONS[a.dataset.act]; if (f) f(a); }],
+  ['[data-goto]', (a, e) => { e.preventDefault(); goto(a.dataset.goto); }],
+  ['[data-day]', a => { if (!a.disabled) { S.date = a.dataset.day; S.runMsg = ''; render(); } }],
+  ['[data-grid]', a => { S.gridType = a.dataset.grid; render(); }],
+  ['[data-logf]', a => { S.logFilter = a.dataset.logf; render(); }],
+  ['[data-days]', a => { if (!a.disabled) { S.settings.schedule.days = [0, 1, 2, 3, 4, 5, 6].map(i => a.dataset.days === 'all' || i < 5); render(); } }],
+  ['[data-rtype]', a => { S.reportsFilter.type = a.dataset.rtype; render(); }],
+  ['[data-rsort]', a => { const k = a.dataset.rsort; S.reportsSort = { k, d: S.reportsSort.k === k ? -S.reportsSort.d : 1 }; render(); }],
+  ['[data-preset]', a => { const [p, k] = a.dataset.preset.split(':'), [from, to] = presetRange(k), f = p === 'hist' ? S.histFilter : S.repRange; f.from = from; f.to = to; render(); }],
+  ['[data-repmode]', a => { S.repMode = a.dataset.repmode; render(); }],
+  ['[data-state]', a => applyState(Number(a.dataset.state))],
+  ['[data-hist]', a => openHistory(Number(a.dataset.hist))],
+];
+// Element id → what a change to it does.
+const CHANGES = {
+  showAll: el => { S.showAllLog = el.checked; },
+  rStatus: el => { S.reportsFilter.status = el.value; },
+  rRun: el => {
+    const v = el.value;
+    if (v === 'current') { S.view = null; S.viewIdx = null; } else { const i = Number(v); S.view = historyRun(HISTORY[i]); S.viewIdx = i; }
+    S.reportsFilter = { type: 'all', q: '', status: 'all' }; S.statsDiffOnly = false;
+  },
+  histFrom: el => { S.histFilter.from = el.value; }, histTo: el => { S.histFilter.to = el.value; },
+  histOutcome: el => { S.histFilter.outcome = el.value; },
+  repFrom: el => { S.repRange.from = el.value; }, repTo: el => { S.repRange.to = el.value; },
+};
+function setSetting(el) {
+  const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Math.max(Number(el.min) || 1, Math.min(Number(el.max) || 999, Number(el.value) || 1)) : el.value;
+  setPath(S.settings, el.dataset.set, v);
+  if (!S.settings.split) { S.settings.singleMessage = false; S.settings.rangeStats = false; }
+  if (!S.settings.cursorStats) S.settings.rangeStats = false;
+  if (!S.settings.types.message) S.settings.singleMessage = false;
+  S.setNote = '';
+}
+function bindDelegated() {
+  window.addEventListener('beforeprint', fillPrintHead);
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    for (const [sel, fn] of CLICKS) { const a = e.target.closest(sel); if (a) { fn(a, e); return; } }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.set) { setSetting(el); render(); return; }
+    const fn = CHANGES[el.id]; if (fn) { fn(el); render(); }
+  });
+  document.addEventListener('input', e => {
+    const id = e.target.id;
+    if (id === 'rSearch') { S.reportsFilter.q = e.target.value; render(); }
+    else if (id === 'histQ') { S.histFilter.q = e.target.value; render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const h = e.target.closest && e.target.closest('tr[data-hist]');
+    if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openHistory(Number(h.dataset.hist)); }
+  });
+}
+
 /* ===================================== Events ===================================== */
 function bind() {
   $('#reportDate').addEventListener('change', e => { S.date = e.target.value; S.runMsg = ''; render(); });
   $('#prevDay').addEventListener('click', () => { S.date = addDays(S.date, -1); S.runMsg = ''; render(); });
   $('#nextDay').addEventListener('click', () => { S.date = addDays(S.date, 1); S.runMsg = ''; render(); });
-  $('#runBtn').addEventListener('click', () => doRun());
+  $('#runBtn').addEventListener('click', askRun);
+  $('#confirmRun').addEventListener('close', e => { if (e.target.returnValue === 'start') doRun(); else $('#runBtn').focus(); });
   $('#notify').addEventListener('change', e => {
     S.notify = e.target.checked;
     try { localStorage.setItem('rr-notify', S.notify ? '1' : '0'); } catch (_) {}
     try { if (S.notify && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (_) {}
-    toast(S.notify ? 'You will be notified when the run finishes' : 'Notifications off');
+    toast(S.notify ? 'You will be notified when the run finishes' : 'Notifications off'); render();
   });
   $('#stopBtn').addEventListener('click', doStop);
   $('#checkFolder').addEventListener('click', () => { S.input = checkInput(S.settings.inputFolder, []); S.settings.inputFiles = S.settings.inputFiles.filter(n => S.input.files.some(f => f.name === n)); S.input = checkInput(); render(); });
-  $('#reviewerUrl').addEventListener('input', e => { S.settings.reviewerUrl = e.target.value; S.urlNote = ''; render(); });
+  $('#reviewerUrl').addEventListener('input', e => { S.settings.reviewerUrl = e.target.value; S.urlNote = ''; renderSoon(); });
   $('#testUrl').addEventListener('click', () => {
     const u = S.settings.reviewerUrl.trim(); S.urlNote = ''; $('#testUrl').textContent = 'Testing…'; $('#testUrl').disabled = true;
     setTimeout(() => { $('#testUrl').textContent = 'Test connection'; if (S.env.reviewer) { S.urlNote = `Reviewer answered at ${u} (prototype check).`; } else { S.urlNote = ''; toast(`No answer from ${u}. Is Reviewer running?`); } render(); }, 700);
   });
-  $('#emailTo').addEventListener('input', e => { S.settings.schedule.email.to = e.target.value; S.emailNote = ''; render(); });
+  $('#emailTo').addEventListener('input', e => { S.settings.schedule.email.to = e.target.value; S.emailNote = ''; renderSoon(); });
   $('#emailTest').addEventListener('click', () => {
     const list = emailList(S.settings.schedule.email.to);
     S.emailNote = `Test email queued for ${list.join(', ')}. (Prototype: nothing is sent.)`; toast('Test email sent (prototype)'); render();
@@ -2450,7 +2604,7 @@ function bind() {
   $('#timeStart').addEventListener('change', e => { S.time.start = e.target.value; S.runMsg = ''; render(); });
   $('#timeEnd').addEventListener('change', e => { S.time.end = e.target.value; S.runMsg = ''; render(); });
   $('#timeReset').addEventListener('click', () => { S.time = { custom: false, ...DEFAULT_TIME }; S.runMsg = ''; render(); $('#customTime').focus(); });
-  $('#inputFolder').addEventListener('input', e => { S.settings.inputFolder = e.target.value; S.input = null; render(); });
+  $('#inputFolder').addEventListener('input', e => { S.settings.inputFolder = e.target.value; S.input = null; renderSoon(); });
   $('#inputFolder').addEventListener('keydown', e => { if (e.key === 'Enter') $('#checkFolder').click(); });
   $('#fileList').addEventListener('change', e => {
     if (e.target.id === 'uhhAll') { S.settings.inputFiles = e.target.checked ? (S.input ? S.input.files : INPUT_FILES).filter(x => x.inReviewer).map(x => x.name) : []; }
@@ -2458,8 +2612,8 @@ function bind() {
     else return;
     S.input = checkInput(); render();
   });
-  $('#outputFolder').addEventListener('input', e => { S.settings.outputFolder = e.target.value; render(); });
-  $('#chSearch').addEventListener('input', e => { S.chSearch = e.target.value; render(); });
+  $('#outputFolder').addEventListener('input', e => { S.settings.outputFolder = e.target.value; renderSoon(); });
+  $('#chSearch').addEventListener('input', e => { S.chSearch = e.target.value; renderSoon(); });
   $('#chList').addEventListener('change', e => {
     const t = e.target, sel = new Set(S.settings.channels);
     if (t.dataset.ch) { t.checked ? sel.add(t.dataset.ch) : sel.delete(t.dataset.ch); }
@@ -2472,59 +2626,13 @@ function bind() {
     else { const g = CHANNELS.filter(c => c.group === k); const all = g.every(c => sel.has(c.name)); g.forEach(c => all ? sel.delete(c.name) : sel.add(c.name)); }
     S.settings.channels = CHANNELS.map(c => c.name).filter(n => sel.has(n)); S.setNote = ''; render();
   }));
-  document.addEventListener('change', e => {
-    const el = e.target; if (!el.dataset || !el.dataset.set) return;
-    let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Math.max(Number(el.min) || 1, Math.min(Number(el.max) || 999, Number(el.value) || 1)) : el.value;
-    setPath(S.settings, el.dataset.set, v);
-    if (!S.settings.split) { S.settings.singleMessage = false; S.settings.rangeStats = false; }
-    if (!S.settings.cursorStats) S.settings.rangeStats = false;
-    if (!S.settings.types.message) S.settings.singleMessage = false;
-    S.setNote = ''; render();
-  });
   $('#saveSettings').addEventListener('click', () => { S.saved = clone(S.settings); S.setNote = 'Saved. The next run uses these settings. (Prototype: nothing is written.)'; render(); });
-  $('#resetSettings').addEventListener('click', () => { S.settings = clone(S.saved); S.input = checkInput(); S.setNote = 'Changes discarded.'; render(); });
-  document.addEventListener('click', e => {
-    const a = e.target.closest('[data-act]'); if (a) {
-      const act = a.dataset.act;
-      if (act === 'clear-lock') doClearLock();
-      if (act === 'open-folder') toast('Opened in Windows Explorer (prototype)');
-      if (act === 'copy-path') { const p = (S.view || S.live).status.folder; try { navigator.clipboard.writeText(p); } catch (_) {} toast('Folder path copied'); }
-      if (act === 'run-again') { S.date = S.live.run.date; if (S.lock === 'stale') return; doRun(); }
-      if (act === 'goto-reports') selectTab('reports');
-      if (act === 'view-current') { S.view = null; S.viewIdx = null; render(); }
-      if (act === 'export-csv') exportCsv();
-      if (act === 'sched-toggle') {
-        const on = !S.saved.schedule.enabled;
-        S.saved.schedule.enabled = on; S.settings.schedule.enabled = on; S.schedPaused = !on;
-        toast(on ? `Daily run resumed · next ${nextRunText(S.saved.schedule)}` : 'Daily run paused. Nothing runs until you resume it.'); render();
-      }
-      if (act === 'open-file' || act === 'open-stat') toast(`Opened ${a.dataset.file} (prototype)`);
-      if (act === 'diff-only') { S.statsDiffOnly = !S.statsDiffOnly; render(); }
-      if (act === 'toggle-req') { S.reqOpen = !S.reqOpen; render(); }
-      if (act === 'run-missing') startQueue(missingDays());
-      if (act === 'copy-log') { const c = S.view || S.live; try { navigator.clipboard.writeText(c.run.log.join('\n')); } catch (_) {} toast(`Copied ${c.run.log.length} log lines`); }
-      if (act === 'focus-date') { selectTab('run'); $('#reportDate').focus(); }
-    }
-    const go = e.target.closest('[data-goto]'); if (go) { e.preventDefault(); goto(go.dataset.goto); return; }
-    const dy = e.target.closest('[data-day]'); if (dy && !dy.disabled) { S.date = dy.dataset.day; S.runMsg = ''; render(); }
-    const g = e.target.closest('[data-grid]'); if (g) { S.gridType = g.dataset.grid; render(); }
-    const lf = e.target.closest('[data-logf]'); if (lf) { S.logFilter = lf.dataset.logf; render(); }
-    const dq = e.target.closest('[data-days]'); if (dq && !dq.disabled) { S.settings.schedule.days = [0, 1, 2, 3, 4, 5, 6].map(i => dq.dataset.days === 'all' || i < 5); render(); }
-    const rt = e.target.closest('[data-rtype]'); if (rt) { S.reportsFilter.type = rt.dataset.rtype; render(); }
-    const rs = e.target.closest('[data-rsort]'); if (rs) { const k = rs.dataset.rsort; S.reportsSort = { k, d: S.reportsSort.k === k ? -S.reportsSort.d : 1 }; render(); }
-    const st = e.target.closest('[data-state]'); if (st) applyState(Number(st.dataset.state));
-    const h = e.target.closest('[data-hist]'); if (h) openHistory(Number(h.dataset.hist));
-  });
-  document.addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('[data-hist]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openHistory(Number(h.dataset.hist)); } });
-  document.addEventListener('change', e => { if (e.target.id === 'showAll') { S.showAllLog = e.target.checked; render(); } if (e.target.id === 'rStatus') { S.reportsFilter.status = e.target.value; render(); }
-    if (e.target.id === 'rRun') { const v = e.target.value; if (v === 'current') { S.view = null; S.viewIdx = null; } else { const i = Number(v); S.view = historyRun(HISTORY[i]); S.viewIdx = i; } S.reportsFilter = { type: 'all', q: '', status: 'all' }; S.statsDiffOnly = false; render(); } });
-  document.addEventListener('input', e => { if (e.target.id === 'rSearch') { S.reportsFilter.q = e.target.value; renderReports(); const r = $('#rSearch'); r.focus(); r.setSelectionRange(r.value.length, r.value.length); } });
-  $('#themeBtn').addEventListener('click', () => {
-    const root = document.documentElement;
-    const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-    root.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('rr-theme', root.dataset.theme); } catch (_) {}
-    render();
-  });
+  // The browser asks before closing or reloading the page while setup has unsaved changes.
+  window.addEventListener('beforeunload', e => { if (setupDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  $('#resetSettings').addEventListener('click', () => {
+    if (!confirm('Discard all unsaved setup changes? This cannot be undone.')) return;
+    S.settings = clone(S.saved); S.input = checkInput(); S.setNote = 'Changes discarded.'; render(); });
+  bindDelegated();
   const tabs = $$('[role="tab"]');
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => selectTab(t.id.slice(4)));
@@ -2543,17 +2651,23 @@ function bind() {
   $('#speed').addEventListener('change', () => { if (S.timer) play(); });
   // Help drawer
   const help = $('#help');
-  const openHelp = () => { if (!help.open) help.showModal(); };
+  // Focus goes back to whatever opened Help (header button, sidebar link or the ? key).
+  let helpOpener = null;
+  const openHelp = () => { if (!help.open) { helpOpener = document.activeElement; help.showModal(); } };
   $('#helpBtn').addEventListener('click', openHelp);
   $('#helpClose').addEventListener('click', () => help.close());
   help.addEventListener('click', e => { if (e.target === help) help.close(); });
-  help.addEventListener('close', () => $('#helpBtn').focus());
-  // Keyboard shortcuts: R run, ? help, 1–4 tabs (ignored while typing or with a dialog open)
+  help.addEventListener('close', () => {
+    const back = helpOpener && helpOpener.isConnected && helpOpener !== document.body ? helpOpener : $('#helpBtn');
+    back.focus(); helpOpener = null;
+  });
+  // Keyboard shortcuts: Shift+R run, ? help, 1–4 tabs (ignored while typing or with a dialog open)
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || help.open || document.body.classList.contains('signed-out')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || document.body.classList.contains('signed-out')) return;
     if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]')) return;
     if (e.key === '?') { e.preventDefault(); openHelp(); }
-    else if (e.key === 'r' || e.key === 'R') { const b = $('#runBtn'); if (!b.disabled && !b.hidden) { selectTab('run'); doRun(); } }
+    // Shift+R, and only on the Run tab where the chosen day is visible: a stray "r" must not start a 13-minute run.
+    else if (e.key === 'R' && e.shiftKey) { const b = $('#runBtn'); if (S.tab === 'run' && !b.disabled && !b.hidden) { e.preventDefault(); askRun(); } }
     else if (e.key === '[' && matchMedia('(min-width: 961px)').matches) { e.preventDefault(); toggleNav(); }
     else if (/^[1-4]$/.test(e.key)) { const t = $$('[role="tab"]')[Number(e.key) - 1]; selectTab(t.id.slice(4)); t.focus(); }
   });
@@ -2582,12 +2696,12 @@ function daysText(days) {
 }
 function nextRun(sc) {
   if (!sc.time || !sc.days.some(Boolean)) return null;
-  const today = dateValue(MOCK_NOW), nowT = `${pad(MOCK_NOW.getHours())}:${pad(MOCK_NOW.getMinutes())}`;
+  const today = dateValue(MOCK_NOW), nowT = istTime(MOCK_NOW);
   for (let i = 0; i < 8; i++) {
     const d = addDays(today, i), wd = (new Date(d + 'T12:00:00').getDay() + 6) % 7;
     if (!sc.days[wd] || (i === 0 && sc.time <= nowT)) continue;
     const report = sc.time >= DEFAULT_TIME.end ? d : addDays(d, -1);
-    const mins = i * 1440 + (Number(sc.time.slice(0, 2)) * 60 + Number(sc.time.slice(3))) - (MOCK_NOW.getHours() * 60 + MOCK_NOW.getMinutes());
+    const mins = i * 1440 + (Number(sc.time.slice(0, 2)) * 60 + Number(sc.time.slice(3))) - istMins(MOCK_NOW);
     return { date: d, wd: WD[wd], time: sc.time, report, mins };
   }
   return null;
@@ -2603,16 +2717,16 @@ function renderSchedule(locked) {
   const early = sc.time && sc.time >= '23:58' || (sc.time && sc.time < '00:30');
   $('#schedTimeHint').textContent = !sc.time ? 'Enter a start time.' : early
     ? 'Tip: start at least 30 minutes after 23:58 so the last minutes of the day have reached Reviewer, for example 00:30.'
-    : `Each run makes the report day that ended at 23:58 the evening before. A full day takes about ${Math.max(1, Math.round(perDay() * 10 / 60))} min.`;
-  $('#schedDaysMsg').textContent = sc.enabled && !sc.days.some(Boolean) ? 'Choose at least one day.' : '';
+    : `Each run makes the report day that ended at 23:58 the evening before. A full day takes about ${estMins()} min.`;
+  setText($('#schedDaysMsg'), sc.enabled && !sc.days.some(Boolean) ? 'Choose at least one day.' : '');
   const em = sc.email, list = emailList(em.to), bad = list.filter(x => !EMAIL_RE.test(x));
   $('#emailFields').hidden = !em.on;
   $$('#emailFields [data-set], #emailTest').forEach(el => { el.disabled = locked || !sc.enabled || !em.on; });
   $('#emailTo').setAttribute('aria-invalid', String(em.on && (!list.length || bad.length > 0)));
-  $('#emailMsg').textContent = !em.on ? '' : !list.length ? 'Enter at least one email address.' : bad.length ? `Check ${bad.length > 1 ? 'these addresses' : 'this address'}: ${bad.join(', ')}` : '';
+  setText($('#emailMsg'), !em.on ? '' : !list.length ? 'Enter at least one email address.' : bad.length ? `Check ${bad.length > 1 ? 'these addresses' : 'this address'}: ${bad.join(', ')}` : '');
   $('#emailChips').innerHTML = list.map(x => `<span class="email-chip ${EMAIL_RE.test(x) ? '' : 'bad'}">${ic(EMAIL_RE.test(x) ? 'check' : 'x')}${esc(x)}</span>`).join('');
   $('#emailTest').disabled = $('#emailTest').disabled || !emailOk(em);
-  $('#emailNote').textContent = S.emailNote || '';
+  setText($('#emailNote'), S.emailNote || '');
   const n = nextRun(sc), box = $('#schedNext');
   box.className = `sched-next${sc.enabled ? '' : ' off'}`;
   box.innerHTML = !sc.enabled ? `${ic('calendar')}<p>Automatic runs are off. Reports are made only when someone presses Run.</p>`
@@ -2692,7 +2806,8 @@ function renderSidebar(st) {
 }
 
 /* ---------- Company logo (PROPOSED: the server would store it; the prototype keeps it in this browser) ---------- */
-const DEFAULT_LOGO = 'https://spinoslifescience.com/wp-content/uploads/2025/07/logo-230x61.png';
+// Served with the page, so nothing is fetched from the internet. If the file is missing, the company name is shown instead.
+const DEFAULT_LOGO = 'assets/company-logo.png';
 const LOGO_KEY = 'rr-logo', LOGO_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
 function storedLogo() { try { return localStorage.getItem(LOGO_KEY); } catch (_) { return null; } }
 function applyLogo() {
@@ -2774,10 +2889,8 @@ function bindLogin() {
 function openHistory(i) { S.view = historyRun(HISTORY[i]); S.viewIdx = i; S.repMode = 'day'; S.reportsFilter = { type: 'all', q: '', status: 'all' }; S.statsDiffOnly = false; selectTab('reports'); }
 
 /* ===================================== Start ===================================== */
-document.documentElement.dataset.theme = 'light';   // light theme only (client requirement)
 { $('#protoBody').hidden = true; $('#protoToggle').setAttribute('aria-expanded', 'false'); $('#protoToggle').firstElementChild.textContent = 'Prototype controls ▴'; }
 bind();
-bindFilters();
 bindNav();
 bindLogo();
 bindLogin();

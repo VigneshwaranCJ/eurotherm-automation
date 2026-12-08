@@ -17,7 +17,12 @@ if not exist "node_modules\vite\bin\vite.js" (
 )
 
 rem The Report Runner server does the work. If it is already running, the new copy exits by itself.
-start "Report Runner server" /min "D:\Ceiyone\EurothermReviewerAutomationPython\.venv\Scripts\python.exe" "D:\Ceiyone\ReportRunner\server.py"
+rem The site install if present, else the copies in this repository.
+set "PROJECT=D:\Ceiyone\EurothermReviewerAutomationPython"
+set "SERVER=D:\Ceiyone\ReportRunner\server.py"
+if not exist "%PROJECT%\.venv\Scripts\python.exe" set "PROJECT=%~dp0..\EurothermReviewerAutomationPython"
+if not exist "%SERVER%" set "SERVER=%~dp0..\ReportRunner\server.py"
+start "Report Runner server" /min "%PROJECT%\.venv\Scripts\python.exe" "%SERVER%"
 
 start "" "http://127.0.0.1:5173"
 "%NODE%" node_modules\vite\bin\vite.js
